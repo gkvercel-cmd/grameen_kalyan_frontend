@@ -12,7 +12,7 @@ const StoryDetails = async ({
 }: {
   params: { storyDetails: number };
 }) => {
-    const id = parseInt(params.storyDetails.toString(), 10);
+  const id = parseInt(params.storyDetails.toString(), 10);
 
   // independent requests -> fetch in parallel
   const [story, stories, homePageContentData] = await Promise.all([
