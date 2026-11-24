@@ -1,0 +1,2851 @@
+// ================= START: healthPackages.module.scss =================
+@import '../../style/utils/base';
+$hp-green: #0f4a2c;
+$hp-title: #0b6b4f;
+$hp-gold: #c3953d;
+$hp-bg: #f7f5f2;
+$hp-gap: 1.8rem;
+$hp-gradient: linear-gradient(135deg, #0b612d 0%, #1a9a5b 65%, #95c11f 100%);
+
+/* ================= Section ================= */
+
+.healthPackages {
+    position: relative;
+    overflow: hidden;
+    background: $hp-bg;
+    // left/right = header logo offset (Navbar padding-left: 5rem / 1.6rem / 1.2rem)
+    padding: 5.6rem 5rem 6rem;
+    @media (max-width: 962px) {
+        padding: 4rem 1.6rem 4.4rem;
+    }
+    @media (max-width: 640px) {
+        padding: 3.4rem 1.2rem 4rem;
+    }
+}
+
+.hasCart {
+    padding-bottom: 13rem;
+}
+
+.decor {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.glowLeft,
+.dotsRight {
+    position: absolute;
+    display: block;
+}
+
+.dotsRight {
+    right: 4rem;
+    top: 3rem;
+    width: 11rem;
+    height: 7rem;
+    background-image: radial-gradient(rgba($hp-gold, 0.65) 2px, transparent 2.5px);
+    background-size: 2.2rem 2.2rem;
+    @media (max-width: 1100px) {
+        display: none;
+    }
+}
+
+.glowLeft {
+    left: -18rem;
+    top: 50%;
+    width: 56rem;
+    height: 56rem;
+    transform: translateY(-50%);
+    background: radial-gradient(circle, rgba($hp-green, 0.09) 0%, rgba($hp-green, 0.04) 40%, transparent 70%);
+    @media (max-width: 1100px) {
+        left: 50%;
+        top: 14rem;
+        width: 40rem;
+        height: 40rem;
+        transform: translateX(-50%);
+    }
+}
+
+.container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+}
+
+
+/* ================= Title ================= */
+
+.titleWrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 2.2rem;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: clamp(12px, 1vw, 14px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $hp-gold;
+    margin-bottom: 0.8rem;
+    &::before,
+    &::after {
+        content: '';
+        width: 1.6rem;
+        height: 0.2rem;
+        background: $hp-gold;
+    }
+}
+
+.title {
+    line-height: 1.15;
+    font-weight: 900;
+    font-size: min(5.2rem, 5.4vw);
+    color: $hp-title;
+    span {
+        color: $hp-gold;
+    }
+    @media (max-width: 1100px) {
+        font-size: 4.8rem;
+    }
+    @media (max-width: 560px) {
+        font-size: 4rem;
+    }
+}
+
+.titleBar {
+    display: block;
+    width: 6rem;
+    height: 0.4rem;
+    margin-top: 1rem;
+    border-radius: 1rem;
+    background: $hp-gold;
+}
+
+.lead {
+    max-width: 72rem;
+    margin: 1.2rem auto 0;
+    font-size: clamp(14px, 1.1vw, 17px);
+    font-weight: 400;
+    line-height: 1.6;
+    color: $color-text-darkGrey;
+}
+
+
+/* ================= Highlights ================= */
+
+.features {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    max-width: 110rem;
+    margin: 0 auto 2.2rem;
+    @media (max-width: 700px) {
+        grid-template-columns: 1fr;
+        gap: 0.7rem;
+    }
+    li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        border-radius: 1rem;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba($color-primary, 0.1);
+        box-shadow: 0 0.8rem 2rem rgba(20, 60, 50, 0.07);
+        font-size: clamp(13px, 1vw, 14.5px);
+        font-weight: 500;
+        line-height: 1.35;
+        color: $hp-green;
+        span {
+            flex: none;
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba($hp-gold, 0.16);
+            color: $hp-gold;
+            font-size: 14px;
+        }
+    }
+}
+
+
+/* ================= Filters ================= */
+
+.filters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 2.4rem;
+    // tablet + mobile: one swipeable row (centered when it fits)
+    @media (max-width: 962px) {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        margin: 0 -1.6rem 1.8rem;
+        padding: 4px 1.6rem 8px;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        &::-webkit-scrollbar {
+            display: none;
+        }
+        .chip:first-child {
+            margin-left: auto;
+        }
+        .chip:last-child {
+            margin-right: auto;
+        }
+    }
+    @media (max-width: 640px) {
+        margin: 0 -1.2rem 1.8rem;
+        padding: 4px 1.2rem 8px;
+    }
+}
+
+.chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1.5px solid rgba($color-primary, 0.2);
+    background: #fff;
+    color: $hp-green;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    scroll-snap-align: start;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    span {
+        min-width: 22px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba($color-primary, 0.1);
+        font-size: 11.5px;
+        font-weight: 700;
+        text-align: center;
+    }
+    &:hover {
+        border-color: $color-primary;
+        transform: translateY(-1px);
+    }
+    &:focus-visible {
+        outline: 2px solid $hp-gold;
+        outline-offset: 2px;
+    }
+}
+
+.chipActive {
+    background: $hp-gradient;
+    border-color: transparent;
+    color: #fff;
+    span {
+        background: rgba(255, 255, 255, 0.25);
+    }
+}
+
+
+/* ================= Cards grid (4 / 3 / 2 / 1, incomplete row centered) ================= */
+
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center; // full rows start at the logo edge, rows with 1/2/3 cards sit in the center
+    gap: $hp-gap;
+}
+
+.card {
+    display: flex;
+    // laptop: 3 per row
+    flex: 0 0 calc((100% - #{2 * $hp-gap}) / 3);
+    max-width: calc((100% - #{2 * $hp-gap}) / 3);
+    // desktop: 4 per row
+    @media (min-width: 1600px) {
+        flex: 0 0 calc((100% - #{3 * $hp-gap}) / 4);
+        max-width: calc((100% - #{3 * $hp-gap}) / 4);
+    }
+    border-radius: 1rem;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, #e3f5ea 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 1.4rem 3.4rem rgba(20, 60, 50, 0.1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    transition: transform 0.35s ease,
+    box-shadow 0.35s ease;
+    &:hover {
+        transform: translateY(-0.8rem);
+        box-shadow: 0 2rem 4.5rem rgba(26, 154, 91, 0.26);
+        .cardImg {
+            transform: scale(1.12);
+        }
+    }
+    @media (max-width: 1180px) {
+        flex: 0 0 calc((100% - #{$hp-gap}) / 2);
+        max-width: calc((100% - #{$hp-gap}) / 2);
+    }
+    @media (max-width: 700px) {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+.cardInner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 1rem;
+}
+
+
+/* ---------- header image: fixed 16:5 ---------- */
+
+.cardMedia {
+    position: relative;
+    aspect-ratio: 16 / 5;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 1rem 1rem 0 0;
+    background: #cfe6d8;
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background: linear-gradient(180deg, rgba(11, 97, 45, 0.1) 0%, rgba(11, 97, 45, 0.5) 100%);
+    }
+}
+
+.cardImg {
+    object-fit: cover;
+    transform: scale(1);
+    transform-origin: center;
+    will-change: transform;
+    transition: transform 1.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ribbon {
+    position: absolute;
+    z-index: 2;
+    top: 16px;
+    left: -36px;
+    width: 128px;
+    padding: 4px 0;
+    transform: rotate(-45deg);
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(45deg, #dad565, $hp-gold);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.testsChip {
+    position: absolute;
+    z-index: 2;
+    right: 10px;
+    bottom: 8px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    background: rgba($color-primary, 0.62);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+
+/* ---------- title row ---------- */
+
+.cardHead {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 0 14px;
+}
+
+.iconWrap {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-top: -24px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid $hp-gold;
+    color: $color-primary;
+    font-size: 20px;
+    box-shadow: 0 6px 16px rgba($hp-green, 0.2);
+}
+
+.headText {
+    min-width: 0;
+    padding-top: 5px;
+    h3 {
+        margin: 0;
+        font-size: clamp(17px, 1.35vw, 20px);
+        font-weight: 800;
+        line-height: 1.2;
+        color: $hp-green;
+    }
+    p {
+        margin: 3px 0 0;
+        font-size: 12.5px;
+        font-weight: 400;
+        line-height: 1.4;
+        color: #5b6b62;
+    }
+}
+
+.perks {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 10px 14px 0;
+    li {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba($hp-gold, 0.15);
+        color: #7a5a1c;
+        font-size: 9.5px;
+        font-weight: 500;
+        line-height: 1;
+    }
+    svg {
+        flex: none;
+        font-size: 10px;
+    }
+}
+
+
+/* ---------- test rows ---------- */
+
+.tests {
+    list-style: none;
+    flex: 1;
+    margin: 10px 0 0;
+    li {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 4px 14px;
+        font-size: clamp(13px, 0.95vw, 14px);
+        font-weight: 400;
+        line-height: 1.35;
+        color: #27352d;
+        &:nth-child(odd) {
+            background: rgba($color-primary, 0.06);
+        }
+    }
+}
+
+.rate {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: $hp-green;
+    s {
+        font-weight: 400;
+        opacity: 0.5;
+    }
+}
+
+.ratePrice {
+    font-weight: 800;
+    color: $color-primary;
+}
+
+// very small phones: regular price above, discounted price below, so long test names keep their space
+@media (max-width: 360px) {
+    .tests li .rate {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0;
+        line-height: 1.25;
+    }
+}
+
+.free {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: $hp-gradient;
+    color: #fff;
+    font-size: 10.5px;
+    font-style: normal;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+
+/* ---------- price + buttons ---------- */
+
+.cardFoot {
+    padding: 8px 14px 14px;
+    border-top: 1px dashed rgba($color-primary, 0.28);
+    background: rgba(255, 255, 255, 0.72);
+}
+
+.totalRow,
+.priceRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.totalRow {
+    font-size: 13px;
+    font-weight: 400;
+    color: #6b7a72;
+    s {
+        color: #8a948e;
+    }
+}
+
+.priceRow {
+    margin-top: 0;
+    span {
+        font-size: 14px;
+        font-weight: 700;
+        color: $hp-green;
+    }
+    strong {
+        font-size: clamp(22px, 1.9vw, 27px);
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        color: $color-primary;
+    }
+}
+
+.saveNote {
+    display: inline-flex;
+    margin-top: 2px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(26, 154, 91, 0.13);
+    color: $color-primary;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.actions {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1.5px solid transparent;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease;
+    svg {
+        flex: none;
+        font-size: 14px;
+    }
+    &:focus-visible {
+        outline: 2px solid $hp-gold;
+        outline-offset: 2px;
+    }
+    &:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+}
+
+.btnGhost {
+    background: #fff;
+    border-color: $color-primary;
+    color: $color-primary;
+    &:hover {
+        background: rgba($color-primary, 0.07);
+    }
+}
+
+.btnAdded {
+    background: rgba(26, 154, 91, 0.15);
+    border-color: #1a9a5b;
+}
+
+.btnPrimary {
+    background: $hp-gradient;
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(26, 154, 91, 0.28);
+    &:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(26, 154, 91, 0.36);
+    }
+}
+
+// package card: big Buy Now + small icon-only Add to Cart
+.btnBuy {
+    flex: 1;
+    min-width: 0;
+    min-height: 45px;
+    border-radius: 12px;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+    svg {
+        font-size: 15px;
+        transition: transform 0.25s ease;
+    }
+    &:hover svg {
+        transform: translateX(3px);
+    }
+}
+
+.btnIcon {
+    flex: none;
+    width: 50px;
+    min-height: 45px;
+    padding: 0;
+    border-radius: 12px;
+    svg {
+        font-size: 18px;
+    }
+    &.btnAdded {
+        background: $color-primary;
+        border-color: $color-primary;
+        color: #fff;
+    }
+}
+
+.note {
+    margin-top: 2rem;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: $color-text-grey;
+}
+
+
+/* ================= Floating cart bar ================= */
+
+.cartWrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(1.4rem + env(safe-area-inset-bottom, 0px));
+    z-index: 999990;
+    display: flex;
+    justify-content: center;
+    padding: 0 12px;
+    pointer-events: none;
+    @media (max-width: 768px) {
+        bottom: calc(70px + env(safe-area-inset-bottom, 0px)); // stays above the scroll-top button
+    }
+}
+
+.cartBar {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(720px, 100%);
+    padding: 10px 10px 10px 14px;
+    border-radius: 16px;
+    background: rgba(11, 60, 30, 0.92);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+    color: #fff;
+}
+
+.cartIcon {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    font-size: 17px;
+    b {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: $hp-gold;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 20px;
+        text-align: center;
+    }
+}
+
+.cartInfo {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+    strong {
+        font-size: 13.5px;
+        font-weight: 700;
+    }
+    span {
+        font-size: 12.5px;
+        font-weight: 400;
+        color: rgba(255, 255, 255, 0.8);
+    }
+}
+
+.cartClear {
+    flex: none;
+    padding: 8px 6px;
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.8);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+    &:hover {
+        color: #fff;
+    }
+}
+
+.cartBook {
+    flex: none;
+    min-height: 44px;
+    padding: 0 16px;
+    background: linear-gradient(45deg, #dad565, $hp-gold);
+    color: #1d3b27;
+    box-shadow: none;
+    @media (max-width: 420px) {
+        padding: 0 12px;
+    }
+}
+
+
+/* ================= Booking modal ================= */
+
+.modalOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(8, 36, 20, 0.6);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    @media (max-width: 600px) {
+        align-items: flex-end;
+        padding: 0;
+    }
+}
+
+.modalSheet {
+    position: relative;
+    width: min(560px, 100%);
+    max-height: 92vh;
+    max-height: 92dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 26px 24px 22px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #fff 0%, #eef9f2 100%);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+    @media (max-width: 600px) {
+        width: 100%;
+        padding: 22px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+        border-radius: 20px 20px 0 0;
+    }
+}
+
+.modalClose {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba($color-primary, 0.09);
+    color: $color-primary;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    &:hover {
+        background: rgba($color-primary, 0.18);
+    }
+    &:focus-visible {
+        outline: 2px solid $hp-gold;
+    }
+}
+
+.modalHead {
+    margin-bottom: 14px;
+    padding-right: 40px;
+    h3 {
+        margin: 2px 0 0;
+        font-size: 22px;
+        font-weight: 800;
+        color: $hp-title;
+    }
+}
+
+.summary {
+    list-style: none;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid rgba($color-primary, 0.12);
+    li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        font-size: 13.5px;
+        font-weight: 400;
+        color: #27352d;
+        &+li {
+            border-top: 1px solid rgba($color-primary, 0.08);
+        }
+        b {
+            flex: none;
+            font-weight: 700;
+            color: $hp-green;
+        }
+    }
+}
+
+.summaryTotal {
+    background: rgba($color-primary, 0.07);
+    span {
+        font-weight: 700;
+        color: $hp-green;
+    }
+    em {
+        display: block;
+        font-size: 11.5px;
+        font-style: normal;
+        font-weight: 600;
+        color: #1a9a5b;
+    }
+    b {
+        font-size: 17px;
+        color: $color-primary;
+    }
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.fieldRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    @media (max-width: 480px) {
+        gap: 10px;
+    }
+    // only very small phones stack to one column
+    @media (max-width: 340px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: $hp-green;
+    }
+    input,
+    textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border-radius: 10px;
+        border: 1.5px solid rgba($color-primary, 0.2);
+        background: #fff;
+        font-family: inherit;
+        font-size: 16px; // 16px stops iOS zoom on focus
+        font-weight: 400;
+        color: #1c2a22;
+        resize: vertical;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        &::placeholder {
+            color: #9aa59f;
+        }
+        &:focus {
+            outline: none;
+            border-color: $color-primary;
+            box-shadow: 0 0 0 3px rgba($color-primary, 0.14);
+        }
+        &[aria-invalid='true'] {
+            border-color: $color-error;
+        }
+    }
+    small {
+        font-size: 12px;
+        font-weight: 500;
+        color: $color-error;
+    }
+}
+
+.apiError {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba($color-error, 0.1);
+    color: $color-error;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.submit {
+    width: 100%;
+    min-height: 50px;
+    font-size: 14.5px;
+}
+
+.callLine {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 400;
+    color: #5b6b62;
+    svg {
+        color: $color-primary;
+        font-size: 12px;
+    }
+    a {
+        font-weight: 700;
+        color: $color-primary;
+        text-decoration: none;
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 18px 6px 4px;
+    h3 {
+        font-size: 22px;
+        font-weight: 800;
+        color: $hp-title;
+    }
+    p {
+        max-width: 38ch;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.55;
+        color: #4a5b52;
+    }
+    .btn {
+        min-width: 160px;
+        margin-top: 8px;
+    }
+}
+
+.successIcon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: $hp-gradient;
+    color: #fff;
+    font-size: 26px;
+    box-shadow: 0 10px 24px rgba(26, 154, 91, 0.35);
+}
+
+// ================== END: healthPackages.module.scss ==================
+
+/* ================= Health center search field ================= */
+
+.centerInputWrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.centerIcon {
+    position: absolute;
+    left: 13px;
+    color: $color-primary;
+    font-size: 14px;
+    pointer-events: none;
+}
+
+.field .centerInput {
+    padding-left: 38px;
+    padding-right: 42px;
+}
+
+.centerClear {
+    position: absolute;
+    right: 5px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #6b7a72;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+    &:hover {
+        background: rgba($color-primary, 0.1);
+        color: $color-primary;
+    }
+    &:focus-visible {
+        outline: 2px solid $hp-gold;
+    }
+}
+
+.centerSpinner {
+    position: absolute;
+    right: 14px;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba($color-primary, 0.2);
+    border-top-color: $color-primary;
+    border-radius: 50%;
+    animation: hpSpin 0.7s linear infinite;
+}
+
+@keyframes hpSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.centerHint {
+    font-size: 12px;
+    font-weight: 400;
+    color: #6b7a72;
+}
+
+.centerList {
+    list-style: none;
+    max-height: 232px;
+    margin: 2px 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 12px;
+    background: #fff;
+    border: 1.5px solid rgba($color-primary, 0.2);
+    box-shadow: 0 10px 24px rgba(20, 60, 50, 0.12);
+}
+
+.centerItem {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    &+& {
+        border-top: 1px solid rgba($color-primary, 0.07);
+    }
+    svg {
+        flex: none;
+        margin-top: 3px;
+        color: $hp-gold;
+        font-size: 13px;
+    }
+}
+
+.centerItemActive {
+    background: rgba($color-primary, 0.08);
+}
+
+.centerItemBody {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.centerName {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: $hp-green;
+    mark {
+        padding: 0 1px;
+        border-radius: 3px;
+        background: rgba($hp-gold, 0.3);
+        color: inherit;
+    }
+}
+
+.centerMeta {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: #5b6b62;
+}
+
+.centerDivision {
+    flex: none;
+    align-self: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba($color-primary, 0.1);
+    color: $color-primary;
+    font-size: 11px;
+    font-weight: 700;
+    @media (max-width: 480px) {
+        display: none;
+    }
+}
+
+.centerEmpty {
+    padding: 14px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 400;
+    color: #6b7a72;
+}
+
+.centerSelected {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 6px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(26, 154, 91, 0.1);
+    border: 1px solid rgba(26, 154, 91, 0.28);
+    >svg {
+        flex: none;
+        margin-top: 2px;
+        color: #1a9a5b;
+        font-size: 16px;
+    }
+    div {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    strong {
+        font-size: 14px;
+        font-weight: 700;
+        color: $hp-green;
+    }
+    span {
+        font-size: 12.5px;
+        font-weight: 400;
+        line-height: 1.4;
+        color: #4a5b52;
+        svg {
+            margin-right: 2px;
+            font-size: 10px;
+            color: $color-primary;
+        }
+    }
+}
+
+
+/* ================= Invoice preview (success screen) ================= */
+
+.invoiceCard {
+    width: 100%;
+    margin-top: 6px;
+    overflow: hidden;
+    text-align: left;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid rgba($color-primary, 0.14);
+    box-shadow: 0 10px 26px rgba(20, 60, 50, 0.08);
+}
+
+.invoiceTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: $hp-gradient;
+    color: #fff;
+    strong {
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+    }
+    span {
+        font-size: 12px;
+        font-weight: 600;
+        word-break: break-all;
+        text-align: right;
+        color: #f0d68c;
+    }
+}
+
+.invoiceBody {
+    display: grid;
+    gap: 8px;
+    padding: 12px 14px;
+}
+
+.invoiceRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 400;
+    span {
+        flex: none;
+        color: #5b6b62;
+    }
+    b {
+        min-width: 0;
+        font-weight: 700;
+        text-align: right;
+        color: $hp-green;
+    }
+}
+
+.invoiceTotal {
+    padding-top: 8px;
+    border-top: 1px dashed rgba($color-primary, 0.28);
+    b {
+        font-size: 17px;
+        color: $color-primary;
+    }
+}
+
+.successActions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    width: 100%;
+    margin-top: 6px;
+    .btn {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+    }
+}
+
+
+/* ================= Patient age + blood group ================= */
+
+.fieldLabel {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: $hp-green;
+}
+
+// hide number spinners (cleaner on mobile + desktop)
+.field input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+}
+
+.bloodGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.field .bloodOption {
+    position: relative;
+    display: block;
+    font-size: inherit;
+    cursor: pointer;
+    // real radio stays on top (invisible) so tap + keyboard + validation still work
+    input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        opacity: 0;
+        border: 0;
+        box-shadow: none;
+        cursor: pointer;
+    }
+    span {
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+        border-radius: 10px;
+        border: 1.5px solid rgba($color-primary, 0.2);
+        background: #fff;
+        color: $hp-green;
+        font-size: 14px;
+        font-weight: 800;
+        transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    &:hover span {
+        border-color: $color-primary;
+        transform: translateY(-1px);
+    }
+    input:checked+span {
+        background: $hp-gradient;
+        border-color: transparent;
+        color: #fff;
+        box-shadow: 0 6px 14px rgba(26, 154, 91, 0.3);
+    }
+    input:focus-visible+span {
+        outline: 2px solid $hp-gold;
+        outline-offset: 2px;
+    }
+}
+
+
+/* ================= Select + date + optional label ================= */
+
+.field label {
+    line-height: 1.3;
+}
+
+.optional {
+    font-weight: 400;
+    color: #7a8a81;
+}
+
+.field select {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 38px 11px 13px;
+    border-radius: 10px;
+    border: 1.5px solid rgba($color-primary, 0.2);
+    background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' fill='none' stroke='%230b6b4f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 14px center / 12px;
+    -webkit-appearance: none;
+    appearance: none;
+    font-family: inherit;
+    font-size: 16px; // stops iOS zoom on focus
+    font-weight: 400;
+    color: #1c2a22;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    &:invalid {
+        color: #9aa59f; // placeholder look until a value is picked
+    }
+    option {
+        color: #1c2a22;
+    }
+    &:focus {
+        outline: none;
+        border-color: $color-primary;
+        box-shadow: 0 0 0 3px rgba($color-primary, 0.14);
+    }
+    &[aria-invalid='true'] {
+        border-color: $color-error;
+    }
+}
+
+// date input: same height as the others, no iOS native stretching
+.field input[type='date'] {
+    min-height: 46px;
+    -webkit-appearance: none;
+    appearance: none;
+    text-align: left;
+}
+
+
+/* ================= Invoice preview: package names ================= */
+
+.invoicePackages {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 400;
+    >span {
+        color: #5b6b62;
+    }
+    ul {
+        list-style: none;
+        display: grid;
+        gap: 6px;
+        max-height: 148px; // scrolls when many packages are booked
+        margin: 0;
+        padding: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+    li {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border-left: 3px solid $hp-gold;
+        background: rgba($hp-gold, 0.12);
+    }
+    b {
+        min-width: 0;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.35;
+        text-align: left;
+        word-break: break-word;
+        color: $hp-green;
+    }
+    em {
+        flex: none;
+        font-size: 12.5px;
+        font-style: normal;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        color: $color-primary;
+    }
+}
+
+
+/* ================= Required marker ================= */
+
+.req {
+    margin-left: 2px;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    color: $color-error;
+}
+
+.reqNote {
+    margin: -2px 0 0;
+    font-size: 12px;
+    font-weight: 400;
+    color: #6b7a72;
+    .req {
+        font-size: 13px;
+    }
+}
+
+.field select.selectEmpty {
+    color: #9aa59f;
+}
+
+
+/* ================= One-time Health Card fee ================= */
+
+.cardFeeNotice {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    margin: 0;
+    padding: 14px 18px;
+    border-radius: 1.2rem;
+    background: linear-gradient(135deg, rgba($hp-gold, 0.18) 0%, rgba(255, 255, 255, 0.92) 70%);
+    border: 1px solid rgba($hp-gold, 0.5);
+    box-shadow: 0 0.8rem 2rem rgba(20, 60, 50, 0.07);
+    strong {
+        display: block;
+        font-size: clamp(14px, 1.1vw, 16px);
+        font-weight: 800;
+        line-height: 1.3;
+        color: $hp-green;
+    }
+    p {
+        margin: 3px 0 0;
+        font-size: clamp(12.5px, 0.95vw, 14px);
+        font-weight: 400;
+        line-height: 1.55;
+        color: #5b6b62;
+    }
+    b {
+        font-weight: 800;
+        color: $hp-green;
+    }
+    @media (max-width: 640px) {
+        position: relative;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 16px 14px 14px 18px;
+        border-radius: 1.4rem;
+        overflow: hidden;
+        // gold accent bar on the left edge
+        &::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #dad565, $hp-gold);
+        }
+        strong {
+            font-size: 15px;
+            line-height: 1.35;
+        }
+        p {
+            margin-top: 6px;
+            font-size: 12.5px;
+            line-height: 1.6;
+        }
+    }
+}
+
+.cardFeeIcon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: $hp-gradient;
+    color: #fff;
+    font-size: 18px;
+    box-shadow: 0 6px 14px rgba(26, 154, 91, 0.3);
+    @media (max-width: 640px) {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
+    }
+}
+
+.cardNote {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 8px 0 0;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: rgba($hp-gold, 0.15);
+    color: #7a5a1c;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.45;
+    svg {
+        flex: none;
+        margin-top: 2px;
+        font-size: 11px;
+    }
+}
+
+.summaryNote {
+    margin: -6px 0 16px;
+}
+
+.summaryFee {
+    background: rgba($hp-gold, 0.1);
+    span {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+    em {
+        font-size: 11.5px;
+        font-style: normal;
+        font-weight: 600;
+        color: #7a5a1c;
+    }
+}
+
+
+/* ================= Card fee notice + Customize (50 / 50 row) ================= */
+
+.promoRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    // same gap as the package cards, so both rows line up
+    gap: $hp-gap;
+    // full width: starts at the left edge and ends at the right edge of the package cards
+    width: 100%;
+    margin: 0 0 2.2rem;
+    // tablet + mobile: one under another
+    @media (max-width: 1100px) {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+    }
+}
+
+
+/* ================= Customize package: button strip ================= */
+
+.customCta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+    margin: 0;
+    padding: 14px 18px;
+    border-radius: 1.4rem;
+    background: $hp-gradient;
+    color: #fff;
+    box-shadow: 0 1.2rem 2.8rem rgba(26, 154, 91, 0.25);
+    @media (max-width: 640px) {
+        position: relative;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        padding: 16px 14px 14px;
+        border-radius: 1.4rem;
+        text-align: left;
+        overflow: hidden;
+        // soft decorative glow (top right)
+        &::after {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, transparent 70%);
+            pointer-events: none;
+        }
+    }
+}
+
+.customCtaText {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    min-width: 0;
+    strong {
+        display: block;
+        font-size: clamp(15px, 1.2vw, 18px);
+        font-weight: 800;
+        line-height: 1.3;
+    }
+    p {
+        margin: 2px 0 0;
+        font-size: clamp(12.5px, 0.95vw, 14px);
+        font-weight: 400;
+        line-height: 1.45;
+        opacity: 0.92;
+    }
+    @media (max-width: 640px) {
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+        strong {
+            font-size: 16px;
+        }
+        p {
+            font-size: 12.5px;
+            line-height: 1.5;
+        }
+    }
+}
+
+.customCtaIcon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    font-size: 18px;
+    @media (max-width: 640px) {
+        width: 44px;
+        height: 44px;
+        font-size: 17px;
+    }
+}
+
+.customCtaBtn {
+    flex: none;
+    min-height: 48px;
+    padding: 0 22px;
+    white-space: nowrap;
+    background: linear-gradient(45deg, #dad565, $hp-gold);
+    color: #1d3b27;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+    &:hover {
+        transform: translateY(-2px);
+    }
+    @media (max-width: 640px) {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        min-height: 50px;
+        border-radius: 12px;
+        font-size: 14.5px;
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        &:active {
+            transform: scale(0.98);
+        }
+    }
+}
+
+// 50% width (desktop + laptop): keep both cards tidy and the same height
+@media (min-width: 1101px) {
+    .cardFeeNotice p {
+        font-size: 12.5px;
+        line-height: 1.5;
+    }
+    .customCta {
+        gap: 12px;
+    }
+    .customCtaText {
+        gap: 12px;
+        p {
+            font-size: 12.5px;
+        }
+    }
+    .customCtaBtn {
+        padding: 0 16px;
+        font-size: 13px;
+    }
+}
+
+
+/* ================= Customize package: modal ================= */
+
+.cpSheet {
+    width: min(680px, 100%);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    @media (max-width: 600px) {
+        max-height: 94vh;
+        max-height: 94dvh;
+    }
+}
+
+.cpBody {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 26px 24px 16px;
+    @media (max-width: 600px) {
+        padding: 22px 16px 12px;
+    }
+}
+
+.cpLead {
+    margin: 0 0 16px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.55;
+    color: #5b6b62;
+}
+
+.cpTypes {
+    display: grid;
+    gap: 12px;
+}
+
+.cpType {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 16px;
+    text-align: left;
+    border-radius: 14px;
+    border: 1.5px solid rgba($color-primary, 0.2);
+    background: #fff;
+    color: $hp-green;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    >svg {
+        flex: none;
+        color: $hp-gold;
+        font-size: 15px;
+    }
+    &:hover {
+        border-color: $color-primary;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(26, 154, 91, 0.16);
+    }
+    &:focus-visible {
+        outline: 2px solid $hp-gold;
+        outline-offset: 2px;
+    }
+}
+
+.cpTypeIcon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: $hp-gradient;
+    color: #fff;
+    font-size: 19px;
+    box-shadow: 0 6px 14px rgba(26, 154, 91, 0.3);
+}
+
+.cpTypeText {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    strong {
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+    small {
+        font-size: 12.5px;
+        font-weight: 400;
+        line-height: 1.45;
+        color: #5b6b62;
+    }
+    em {
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 700;
+        line-height: 1.4;
+        color: #7a5a1c;
+    }
+}
+
+.cpMode {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 6px 8px 6px 12px;
+    border-radius: 12px;
+    background: rgba(26, 154, 91, 0.1);
+    border: 1px solid rgba(26, 154, 91, 0.28);
+    span {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        font-size: 13px;
+        font-weight: 700;
+        color: $hp-green;
+    }
+    button {
+        flex: none;
+        min-height: 36px;
+        padding: 0 8px;
+        border: 0;
+        background: transparent;
+        color: $color-primary;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+}
+
+.cpNotice {
+    margin: 0 0 12px;
+}
+
+.cpSearch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    >svg {
+        position: absolute;
+        left: 13px;
+        color: $color-primary;
+        font-size: 14px;
+        pointer-events: none;
+    }
+    input {
+        width: 100%;
+        padding: 11px 40px 11px 38px;
+        border-radius: 10px;
+        border: 1.5px solid rgba($color-primary, 0.2);
+        background: #fff;
+        font-family: inherit;
+        font-size: 16px; // stops iOS zoom on focus
+        color: #1c2a22;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        &::placeholder {
+            color: #9aa59f;
+        }
+        &:focus {
+            outline: none;
+            border-color: $color-primary;
+            box-shadow: 0 0 0 3px rgba($color-primary, 0.14);
+        }
+    }
+    button {
+        position: absolute;
+        right: 5px;
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #6b7a72;
+        font-size: 13px;
+        cursor: pointer;
+        &:hover {
+            background: rgba($color-primary, 0.1);
+            color: $color-primary;
+        }
+    }
+}
+
+.cpToolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #6b7a72;
+    button {
+        min-height: 32px;
+        padding: 0 4px;
+        border: 0;
+        background: transparent;
+        color: $color-primary;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+}
+
+.cpList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid rgba($color-primary, 0.12);
+    li+li {
+        border-top: 1px solid rgba($color-primary, 0.08);
+    }
+}
+
+.cpEmpty {
+    padding: 18px 14px;
+    text-align: center;
+    font-size: 13px;
+    color: #6b7a72;
+}
+
+.cpRow {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    // real checkbox stays on top (invisible): tap, keyboard and screen readers keep working
+    input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+    &:hover {
+        background: rgba($color-primary, 0.05);
+    }
+    input:focus-visible~.cpCheck {
+        outline: 2px solid $hp-gold;
+        outline-offset: 2px;
+    }
+}
+
+.cpCheck {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 1.5px solid rgba($color-primary, 0.35);
+    background: #fff;
+    color: transparent;
+    font-size: 12px;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.cpRowOn {
+    background: rgba($color-primary, 0.07);
+    .cpCheck {
+        background: $hp-gradient;
+        border-color: transparent;
+        color: #fff;
+    }
+}
+
+.cpName {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #27352d;
+}
+
+.cpRate {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    s {
+        font-size: 12px;
+        opacity: 0.5;
+    }
+    b {
+        font-size: 14px;
+        font-weight: 800;
+        color: $color-primary;
+    }
+    @media (max-width: 360px) {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0;
+    }
+}
+
+.cpFoot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 24px calc(14px + env(safe-area-inset-bottom, 0px));
+    background: #fff;
+    border-top: 1px solid rgba($color-primary, 0.12);
+    box-shadow: 0 -8px 20px rgba(20, 60, 50, 0.06);
+    @media (max-width: 600px) {
+        padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+.cpSum {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+    span {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #5b6b62;
+    }
+    strong {
+        font-size: clamp(19px, 5vw, 24px);
+        font-weight: 800;
+        color: $color-primary;
+    }
+    small {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #1a9a5b;
+    }
+}
+
+.cpBook {
+    flex: none;
+    min-height: 48px;
+    padding: 0 20px;
+}
+
+
+/* ================= Confirm Your Package (separate page) ================= */
+
+.pageWrap {
+    min-height: 70vh;
+    padding: 34px 16px 72px;
+    background: radial-gradient(ellipse at 10% 0%, rgba(26, 154, 91, 0.1), transparent 34rem), $hp-bg;
+    @media (max-width: 600px) {
+        padding: 16px 10px 44px;
+    }
+}
+
+.pageRoot {
+    display: flex;
+    justify-content: center;
+}
+
+.pageSheet {
+    position: relative;
+    width: min(680px, 100%);
+    padding: 30px 28px 26px;
+    border: 1px solid rgba($color-primary, 0.1);
+    border-radius: 20px;
+    background: linear-gradient(180deg, #fff 0%, #eef9f2 100%);
+    box-shadow: 0 24px 60px rgba(11, 97, 45, 0.14);
+    @media (max-width: 600px) {
+        padding: 20px 14px 20px;
+        border-radius: 16px;
+    }
+}
+
+.pageBack {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $color-primary;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.pageMsg {
+    padding: 70px 0;
+    text-align: center;
+    color: $color-text-grey;
+}
+
+.pageEmpty {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    text-align: center;
+    h3 {
+        margin: 0;
+    }
+    p {
+        margin: 0 0 6px;
+        color: $color-text-grey;
+    }
+}
+
+.steps {
+    display: flex;
+    justify-content: center;
+    gap: 8px 18px;
+    flex-wrap: wrap;
+    margin: 0 auto 18px;
+    padding: 0;
+    list-style: none;
+    li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #8aa095;
+        font-size: 12.5px;
+        font-weight: 700;
+    }
+    span {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #e3ece6;
+        font-size: 12px;
+    }
+}
+
+.stepOn {
+    color: $hp-green !important;
+    span {
+        background: $hp-gradient !important;
+        color: #fff;
+    }
+}
+
+.stepDone {
+    color: #1a9a5b !important;
+    span {
+        background: rgba(26, 154, 91, 0.2) !important;
+        color: #0b612d;
+    }
+}
+
+
+/* ---- Health Card Yes / No ---- */
+
+.cardChoice {
+    margin: 4px 0 14px;
+    padding: 14px;
+    border: 1.5px solid rgba($hp-gold, 0.45);
+    border-radius: 14px;
+    background: #fffaf0;
+    scroll-margin-top: 110px;
+}
+
+.cardChoiceError {
+    border-color: #c0392b;
+    background: #fff6f5;
+}
+
+.cardChoiceHead {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+    strong {
+        display: block;
+        font-size: 15px;
+        color: #1b3024;
+    }
+    p {
+        margin: 2px 0 0;
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: #68786e;
+    }
+}
+
+.cardChoiceIcon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba($hp-gold, 0.18);
+    color: $hp-gold;
+    font-size: 17px;
+}
+
+.yesNo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    @media (max-width: 420px) {
+        grid-template-columns: 1fr;
+    }
+    button {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        min-height: 58px;
+        padding: 10px 12px;
+        border: 1.5px solid #d6e3da;
+        border-radius: 12px;
+        background: #fff;
+        color: #1b3024;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        b {
+            font-size: 14px;
+        }
+        small {
+            font-size: 12px;
+            color: #68786e;
+        }
+        &:hover {
+            border-color: #1a9a5b;
+        }
+        &[aria-pressed='true'] {
+            border-color: #1a9a5b;
+            background: #eaf7ef;
+            box-shadow: 0 0 0 3px rgba(26, 154, 91, 0.16);
+        }
+    }
+}
+
+.cardChoiceMsg {
+    display: block;
+    margin-top: 8px;
+    color: #c0392b;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+
+/* ---- success: validity + auto account ---- */
+
+.validityBox,
+.accountBox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    text-align: left;
+    svg {
+        flex: none;
+        margin-top: 3px;
+    }
+}
+
+.validityBox {
+    background: #eaf7ef;
+    color: #0b612d;
+}
+
+.accountBox {
+    background: #fff7e6;
+    color: #7a5a12;
+    a {
+        color: inherit;
+        font-weight: 800;
+        text-decoration: underline;
+    }
+}
+
+
+/* ================= Customize package: Health Card + Doctor popups ================= */
+
+.cpSheetSm {
+    width: min(460px, 100%);
+    @media (max-width: 600px) {
+        width: 100%;
+    }
+}
+
+.cpAskOverlay {
+    z-index: 100000000;
+}
+
+.cpAskIcon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    background: $hp-gradient;
+    color: #fff;
+    font-size: 24px;
+    box-shadow: 0 10px 22px rgba(26, 154, 91, 0.3);
+}
+
+.cpChoices {
+    display: grid;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.cpChoice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 64px;
+    padding: 12px 16px;
+    text-align: left;
+    border: 1.5px solid rgba($color-primary, 0.2);
+    border-radius: 14px;
+    background: #fff;
+    color: $hp-green;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    >svg {
+        flex: none;
+        color: $hp-gold;
+        font-size: 16px;
+    }
+    span {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    b {
+        font-size: 15px;
+        font-weight: 800;
+    }
+    small {
+        font-size: 12.5px;
+        font-weight: 500;
+        line-height: 1.4;
+        color: #5b6b62;
+    }
+    &:hover {
+        border-color: $color-primary;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(26, 154, 91, 0.16);
+    }
+    &:focus-visible {
+        outline: 2px solid $hp-gold;
+        outline-offset: 2px;
+    }
+}
+
+.cpChoicePrimary {
+    border-color: transparent;
+    background: $hp-gradient;
+    color: #fff;
+    box-shadow: 0 10px 22px rgba(26, 154, 91, 0.28);
+    >svg {
+        color: #fff;
+    }
+    small {
+        color: rgba(255, 255, 255, 0.9);
+    }
+    &:hover {
+        border-color: transparent;
+    }
+}
+
+.cpAskLink {
+    display: block;
+    margin: 14px auto 0;
+    padding: 8px 14px;
+    border: 0;
+    background: none;
+    color: $color-primary;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+
+/* ================= Confirm page: 2 column layout ================= */
+
+.pageSheetWide {
+    width: min(1080px, 100%);
+    padding: 30px 28px 28px;
+    @media (max-width: 600px) {
+        padding: 18px 12px 20px;
+    }
+}
+
+.confirmGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 28px;
+    align-items: start;
+    @media (max-width: 900px) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+}
+
+.confirmLeft {
+    position: sticky;
+    top: 110px;
+    min-width: 0;
+    @media (max-width: 900px) {
+        position: static;
+    }
+}
+
+.confirmRight {
+    min-width: 0;
+    padding-left: 28px;
+    border-left: 1px dashed rgba($color-primary, 0.22);
+    @media (max-width: 900px) {
+        padding-left: 0;
+        border-left: 0;
+        padding-top: 18px;
+        border-top: 1px dashed rgba($color-primary, 0.22);
+    }
+}
+
+
+/* package details (left) */
+
+.includeList {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.includeItem {
+    border: 1px solid rgba($color-primary, 0.14);
+    border-radius: 14px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.includeHead {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 13px 14px;
+    border: 0;
+    background: linear-gradient(90deg, rgba($color-primary, 0.08), rgba($color-primary, 0.02));
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+    &:hover {
+        background: linear-gradient(90deg, rgba($color-primary, 0.14), rgba($color-primary, 0.05));
+    }
+    &:focus-visible {
+        outline: 2px solid $hp-gold;
+        outline-offset: -2px;
+    }
+    b {
+        display: block;
+        font-size: 14.5px;
+        font-weight: 700;
+        color: $hp-green;
+    }
+    small {
+        display: block;
+        margin-top: 1px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #1a9a5b;
+    }
+    em {
+        flex: none;
+        font-style: normal;
+        font-weight: 800;
+        font-size: 15px;
+        color: $color-primary;
+    }
+}
+
+.includeName {
+    flex: 1;
+    min-width: 0;
+}
+
+.includeChevron {
+    flex: none;
+    font-size: 12px;
+    color: $color-primary;
+    transition: transform 0.25s ease;
+}
+
+.includeOpen {
+    border-color: rgba($color-primary, 0.3);
+    box-shadow: 0 8px 22px rgba(11, 97, 45, 0.1);
+    .includeChevron {
+        transform: rotate(180deg);
+    }
+    .includeHead {
+        border-bottom: 1px solid rgba($color-primary, 0.1);
+    }
+}
+
+
+/* smooth open / close (no JS height calculation) */
+
+.includeBody {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.3s ease;
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.includeOpen .includeBody {
+    grid-template-rows: 1fr;
+}
+
+.includeInner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.includeTests {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 12px 14px 14px;
+    list-style: none;
+    @media (max-width: 360px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    li {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        min-width: 0;
+        padding: 7px 10px;
+        border-radius: 8px;
+        background: rgba($color-primary, 0.05);
+        font-size: 12.5px;
+        line-height: 1.35;
+        color: #27352d;
+        svg {
+            flex: none;
+            margin-top: 3px;
+            font-size: 10px;
+            color: #1a9a5b;
+        }
+        span {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+    }
+}
+
+
+/* login box (right) */
+
+.loginBox,
+.loggedBox {
+    margin-bottom: 16px;
+    border-radius: 14px;
+    border: 1px solid rgba($color-primary, 0.16);
+    background: #fff;
+}
+
+.loginHead,
+.loggedBox {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    strong {
+        display: block;
+        font-size: 13.5px;
+        color: $hp-green;
+    }
+    small {
+        font-size: 11.5px;
+        color: #6b7c72;
+    }
+}
+
+.loginToggle,
+.loggedBox button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: $hp-gradient;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.loggedBox {
+    background: rgba($color-primary, 0.06);
+    div {
+        flex: 1;
+        min-width: 0;
+    }
+    button {
+        background: #fff;
+        color: $color-primary;
+        border: 1px solid rgba($color-primary, 0.25);
+    }
+}
+
+.loggedAvatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: $hp-gradient;
+    color: #fff;
+}
+
+.loginBody {
+    padding: 4px 14px 16px;
+    border-top: 1px solid rgba($color-primary, 0.1);
+}
+
+.emailHint {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #6b7c72;
+    svg {
+        flex: none;
+        margin-top: 2px;
+        color: #1a9a5b;
+    }
+}
+
+
+/* ================= Form sections (Your Account / Patient Details) ================= */
+
+.formSection {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, rgba($color-primary, 0.09), rgba($color-primary, 0.02));
+    border: 1px solid rgba($color-primary, 0.12);
+    h4 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 800;
+        color: $hp-green;
+    }
+    p {
+        margin: 1px 0 0;
+        font-size: 11.5px;
+        line-height: 1.3;
+        color: #6b7c72;
+    }
+    >div {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+.formSectionPatient {
+    margin-top: 12px;
+}
+
+.formSectionIcon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: $hp-gradient;
+    color: #fff;
+    font-size: 15px;
+}
+
+.sameBtn {
+    flex: none;
+    padding: 7px 13px;
+    border: 1.5px solid rgba($color-primary, 0.3);
+    border-radius: 999px;
+    background: #fff;
+    color: $color-primary;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    &:hover {
+        background: rgba($color-primary, 0.08);
+    }
+}
+
+
+/* password show / hide */
+
+.pwWrap {
+    position: relative;
+    .pwToggle {
+        position: absolute;
+        top: 50%;
+        right: 6px;
+        transform: translateY(-50%);
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #6b7c72;
+        cursor: pointer;
+    }
+}
+
+.field .pwWrap input {
+    padding-right: 44px;
+}

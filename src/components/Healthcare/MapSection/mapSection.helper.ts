@@ -1,7 +1,6 @@
 /* eslint-disable quotes */
 /* eslint-disable react-hooks/rules-of-hooks */
 
-import { useFetch } from '@/shared/hook';
 import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 
 export async function getDataByDivisionId(divisionId: string | number) {
