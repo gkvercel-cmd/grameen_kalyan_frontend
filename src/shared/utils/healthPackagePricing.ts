@@ -1,4 +1,4 @@
-import { HEALTH_PACKAGES, IHealthPackage } from '@/data/healthPackages';
+import { HEALTH_CARD_FEE, IHealthPackage } from '@/data/healthPackages';
 
 export const CARD_VALIDITY_MONTHS = 6;
 
@@ -8,11 +8,14 @@ export const isCardFee = (name: string) => CARD_REGEX.test(name);
 // price of the package WITHOUT the card registration line
 export const getPackageCore = (pkg: IHealthPackage) => {
   const tests = pkg.tests.filter((t) => !isCardFee(t.name));
-  const rate = tests.reduce((sum, t) => sum + t.rate, 0);
-  const price = tests.reduce((sum, t) => sum + t.price, 0);
+  const doctor = pkg.doctor || null;
+  const rate =
+    tests.reduce((sum, t) => sum + t.rate, 0) + (doctor ? doctor.rate : 0);
+  const price =
+    tests.reduce((sum, t) => sum + t.price, 0) + (doctor ? doctor.price : 0);
   const save = rate - price;
   const percent = rate > 0 ? Math.round((save / rate) * 100) : 0;
-  return { tests, rate, price, save, percent, testCount: tests.length };
+  return { tests, doctor, rate, price, save, percent, testCount: tests.length };
 };
 
 // the card registration line of a package (null if the package has none)
@@ -46,13 +49,11 @@ export const getCartTotals = (items: IHealthPackage[]) => {
 };
 
 // card fee amount for the page notice
-export const getCardFeeAmount = () => {
-  for (let i = 0; i < HEALTH_PACKAGES.length; i += 1) {
-    const fee = getCardFee(HEALTH_PACKAGES[i]);
-    if (fee) return fee.price;
-  }
-  return 0;
+let cardFeeAmount = HEALTH_CARD_FEE;
+export const setCardFeeAmount = (amount: number) => {
+  if (amount > 0) cardFeeAmount = amount;
 };
+export const getCardFeeAmount = () => cardFeeAmount;
 
 
 /* ================= Customize package ================= */
@@ -69,6 +70,7 @@ export type CardChoice = 'member' | 'yes' | 'no';
 export const CUSTOM_CONSULT_KEY = 'health center doctor consultation (mbbs)';
 
 export interface ICustomTest {
+  id?: number;
   key: string;
   name: string;
   rate: number; // regular rate
@@ -86,10 +88,10 @@ const TEST_ALIASES: Record<string, string> = {
 };
 
 // every unique test from all packages (card registration excluded), A-Z
-export const getCustomTests = (): ICustomTest[] => {
+export const getCustomTests = (packages: IHealthPackage[]): ICustomTest[] => {
   const map = new Map<string, ICustomTest>();
 
-  HEALTH_PACKAGES.forEach((pkg) => {
+  packages.forEach((pkg) => {
     pkg.tests.forEach((t) => {
       if (isCardFee(t.name)) return;
       const base = t.name.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -120,20 +122,25 @@ export const getCustomTests = (): ICustomTest[] => {
 export const buildCustomPackage = (
   selected: ICustomTest[],
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _mode?: CustomerMode
+  _mode?: CustomerMode,
+  doctor?: IHealthPackage['doctor']
 ): IHealthPackage => {
   const tests = selected.map((t) => ({
+    id: t.id,
     name: t.name,
     rate: t.rate,
     price: t.price,
   }));
 
   return {
-    ...HEALTH_PACKAGES[0],
     id: CUSTOM_PACKAGE_ID,
     name: 'Customized Package',
     tagline: 'Tests chosen by you',
+    category: 'custom',
+    icon: 'care',
+    image: '',
     perks: [],
     tests: tests as IHealthPackage['tests'],
+    doctor,
   };
 };

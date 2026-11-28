@@ -37,6 +37,7 @@ import {
 
 import { formatBDT } from '@/data/healthPackages';
 import { useAuth } from '@/shared/context/AuthContext';
+import { useSetting } from '@/shared/context/SettingContext';
 import {
   EMAIL_REGEX,
   IPatientInfo,
@@ -132,7 +133,7 @@ const Popup = ({
       onClick={onClose}
     >
       <motion.div
-        className={style.sheet}
+        className={`${style.sheet} ${style.dSheet}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -600,6 +601,7 @@ type Tab = 'purchases' | 'profile';
 const Dashboard = () => {
   const router = useRouter();
   const { user, ready, logout } = useAuth();
+  const setting = useSetting();
   const [tab, setTab] = useState<Tab>('purchases');
   const [orders, setOrders] = useState<IPurchase[] | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -669,7 +671,7 @@ const Dashboard = () => {
     setDownloadingId(o.id);
     try {
       const { downloadPurchaseInvoice } = await import('./purchaseInvoice');
-      await downloadPurchaseInvoice(o, user);
+      await downloadPurchaseInvoice(o, user, setting);
       setToast('Invoice downloaded');
     } catch {
       setToast('Could not create the invoice. Please try again.');
@@ -679,7 +681,7 @@ const Dashboard = () => {
   };
 
   return (
-    <main className={style.page}>
+    <main className={`${style.page} ${style.dPage}`}>
       <div className={style.dWrap}>
         {/* ---------- hero ---------- */}
         <section className={style.dHero}>
@@ -956,21 +958,6 @@ const Dashboard = () => {
                         )}
                       </ul>
 
-                      <ul className={style.orderItems}>
-                        {o.items.map((item) => (
-                          <li key={item.name}>
-                            <span>{item.name}</span>
-                            <b>{formatBDT(item.price)}</b>
-                          </li>
-                        ))}
-                        {o.cardFee > 0 && (
-                          <li>
-                            <span>Health Card (6 months)</span>
-                            <b>{formatBDT(o.cardFee)}</b>
-                          </li>
-                        )}
-                      </ul>
-
                       <button
                         type="button"
                         className={style.dToggle}
@@ -1042,7 +1029,7 @@ const Dashboard = () => {
                           onClick={() => setEditing(o)}
                         >
                           <FaEdit aria-hidden="true" />
-                          Edit patient details
+                          Edit <span className={style.dLong}>patient </span>details
                         </button>
                       </div>
                     </li>
@@ -1078,7 +1065,7 @@ const Dashboard = () => {
                 </div>
               </dl>
 
-              <div className={style.dDanger}>
+              {/* <div className={style.dDanger}>
                 <strong>Delete account</strong>
                 <p>
                   This permanently removes your profile and all purchase
@@ -1092,7 +1079,7 @@ const Dashboard = () => {
                   <FaTrashAlt aria-hidden="true" />
                   Delete my account
                 </button>
-              </div>
+              </div> */}
             </div>
           </section>
         )}

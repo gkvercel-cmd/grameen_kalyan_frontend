@@ -7,23 +7,29 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import {
   FaArrowRight,
+  FaCheck,
   FaCheckCircle,
   FaEnvelope,
   FaHeartbeat,
   FaIdCard,
+  FaInfoCircle,
+  FaKey,
+  FaLock,
   FaPhoneAlt,
   FaShieldAlt,
+  FaStethoscope,
   FaUser,
+  FaUserPlus,
 } from 'react-icons/fa';
 
 import { useAuth } from '@/shared/context/AuthContext';
 import {
   EMAIL_REGEX,
   PHONE_REGEX,
-  parseIdentifier,
+  forgotPassword,
   registerUser,
-  sendOtp,
-  verifyOtp,
+  resetPassword,
+  verifyResetOtp,
 } from '@/shared/utils/authService';
 
 import LoginForm from './LoginForm';
@@ -31,46 +37,83 @@ import { PasswordField, TextField, getNextPath } from './AuthUi';
 import style from './auth.module.scss';
 
 /* ---------- shared layout ---------- */
+type Variant = 'login' | 'register' | 'forgot';
+
+const SHELL_COPY: Record<
+  Variant,
+  { icon: React.ReactNode; eyebrow: string; heading: string; text: string }
+> = {
+  login: {
+    icon: <FaStethoscope />,
+    eyebrow: 'Secure sign in',
+    heading: 'Welcome back to better health.',
+    text: 'Login to book health packages, track every purchase and keep your Health Card details in one place.',
+  },
+  register: {
+    icon: <FaUserPlus />,
+    eyebrow: 'New account',
+    heading: 'Start your healthcare journey.',
+    text: 'Create a free account to book checkups, save your purchases and manage your Health Card.',
+  },
+  forgot: {
+    icon: <FaKey />,
+    eyebrow: 'Account recovery',
+    heading: 'Get back into your account.',
+    text: 'Verify with a one time OTP sent to your email and continue where you left off.',
+  },
+};
+
 const Shell = ({
+  variant,
   title,
   sub,
   children,
 }: {
+  variant: Variant;
   title: string;
   sub: string;
   children: React.ReactNode;
-}) => (
-  <main className={style.page}>
-    <div className={style.shell}>
-      <aside className={style.aside}>
-        <span className={style.asideBadge}>
-          <FaHeartbeat aria-hidden="true" /> Grameen Kalyan
-        </span>
-        <h2>Your health, one secure account.</h2>
-        <p>
-          Book health packages, track every purchase and keep your Health Card
-          details in one place.
-        </p>
-        <ul className={style.asideList}>
-          <li>
-            <FaCheckCircle aria-hidden="true" /> See all purchased packages
-          </li>
-          <li>
-            <FaIdCard aria-hidden="true" /> Health Card validity at a glance
-          </li>
-          <li>
-            <FaShieldAlt aria-hidden="true" /> Secure login with OTP
-          </li>
-        </ul>
-      </aside>
-      <section className={style.main}>
-        <h1 className={style.title}>{title}</h1>
-        <p className={style.sub}>{sub}</p>
-        {children}
-      </section>
-    </div>
-  </main>
-);
+}) => {
+  const copy = SHELL_COPY[variant];
+  return (
+    <main className={style.page}>
+      <div className={style.shell}>
+        <aside className={style.aside}>
+          <span className={style.asideBadge}>
+            <FaHeartbeat aria-hidden="true" /> Grameen Kalyan
+          </span>
+          <span className={style.asideIcon} aria-hidden="true">
+            {copy.icon}
+          </span>
+          <h2>{copy.heading}</h2>
+          <p>{copy.text}</p>
+          <ul className={style.asideList}>
+            <li>
+              <FaCheckCircle aria-hidden="true" /> See all purchased packages
+            </li>
+            <li>
+              <FaIdCard aria-hidden="true" /> Health Card validity at a glance
+            </li>
+            <li>
+              <FaShieldAlt aria-hidden="true" /> Secure login with OTP
+            </li>
+          </ul>
+          <span className={style.asideEcg} aria-hidden="true" />
+        </aside>
+        <section className={style.main}>
+          <p className={style.eyebrow}>{copy.eyebrow}</p>
+          <h1 className={style.title}>{title}</h1>
+          <p className={style.sub}>{sub}</p>
+          {children}
+          <p className={style.secureNote}>
+            <FaLock aria-hidden="true" /> Your information is kept private and
+            secure.
+          </p>
+        </section>
+      </div>
+    </main>
+  );
+};
 
 // already logged in -> go to the dashboard
 const useGuestOnly = () => {
@@ -84,14 +127,54 @@ const useGuestOnly = () => {
 /* ---------- Login ---------- */
 export const LoginPage = () => {
   const router = useRouter();
+  const [justRegistered, setJustRegistered] = useState(false);
+  const [justReset, setJustReset] = useState(false);
+  const [prefill, setPrefill] = useState('');
   useGuestOnly();
+
+  // from "Create Account": success message (registered=1) and/or pre-filled email
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('registered') === '1') setJustRegistered(true);
+    if (params.get('reset') === '1') setJustReset(true);
+    try {
+      const saved = window.sessionStorage.getItem('gk-registered-id');
+      if (saved) setPrefill(saved);
+      window.sessionStorage.removeItem('gk-registered-id');
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   return (
     <Shell
+      variant="login"
       title="Login to My Account"
       sub="Use your mobile number or email address."
     >
-      <LoginForm onSuccess={() => router.push(getNextPath())} />
+      {justRegistered && (
+        <p className={style.successBox} role="status">
+          <FaCheckCircle aria-hidden="true" />
+          <span>
+            Account created successfully! Please login to continue.
+          </span>
+        </p>
+      )}
+      {justReset && (
+        <p className={style.successBox} role="status">
+          <FaCheckCircle aria-hidden="true" />
+          <span>
+            Password updated successfully! Please login with your new
+            password.
+          </span>
+        </p>
+      )}
+      <LoginForm
+        key={prefill}
+        defaultIdentifier={prefill}
+        registerHref="/register"
+        onSuccess={() => router.push(getNextPath())}
+      />
       <div className={style.divider}>
         <span>New customer?</span>
       </div>
@@ -113,26 +196,73 @@ interface IRegisterInputs {
 export const RegisterPage = () => {
   const router = useRouter();
   const [apiError, setApiError] = useState('');
+  const [existsMsg, setExistsMsg] = useState('');
   useGuestOnly();
 
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<IRegisterInputs>();
 
+  // keep ?next=/path when sending the user to Login
+  const loginHref = () => {
+    const n = getNextPath('');
+    return n ? `/login?next=${encodeURIComponent(n)}` : '/login';
+  };
+
   const onSubmit = async (data: IRegisterInputs) => {
     setApiError('');
+    setExistsMsg('');
     const res = await registerUser(data);
     if (!res.ok) {
-      setApiError(res.message);
+      const f = res.fields || {};
+      const keys = ['name', 'phone', 'email', 'password'] as const;
+      const shown = keys.filter((k) => f[k]);
+
+      // each server message goes under its own field
+      shown.forEach((k) => setError(k, { type: 'server', message: f[k] }));
+
+      if (res.duplicate && (f.email || f.phone)) {
+        // already registered -> friendly "login instead" card
+        setExistsMsg(
+          f.email && f.phone
+            ? 'This email and mobile number are already registered with Grameen Kalyan.'
+            : f.email
+            ? 'This email address is already registered with Grameen Kalyan.'
+            : 'This mobile number is already registered with Grameen Kalyan.'
+        );
+        try {
+          window.sessionStorage.setItem(
+            'gk-registered-id',
+            data.email.trim().toLowerCase()
+          );
+        } catch {
+          /* ignore */
+        }
+      } else if (!shown.length) {
+        setApiError(res.message);
+      }
       return;
     }
-    router.push(getNextPath());
+
+    // registration done -> Login page with a success message
+    try {
+      window.sessionStorage.setItem(
+        'gk-registered-id',
+        data.email.trim().toLowerCase()
+      );
+    } catch {
+      /* ignore */
+    }
+    const next = getNextPath(''); // keep ?next=/path if there was one
+    router.push(`/login?registered=1${next ? `&next=${encodeURIComponent(next)}` : ''}`);
   };
 
   return (
     <Shell
+      variant="register"
       title="Create Your Account"
       sub="It takes less than a minute. Your purchases will be saved here."
     >
@@ -197,6 +327,20 @@ export const RegisterPage = () => {
           })}
         />
 
+        {existsMsg && (
+          <div className={style.infoBox} role="alert">
+            <FaInfoCircle aria-hidden="true" />
+            <div>
+              <strong>Account already exists</strong>
+              <span>{existsMsg} Please login to continue.</span>
+            </div>
+            <Link href={loginHref()} className={style.infoLink}>
+              Login
+              <FaArrowRight aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+
         {apiError && (
           <p className={style.errorBox} role="alert">
             {apiError}
@@ -205,7 +349,11 @@ export const RegisterPage = () => {
 
         <button type="submit" className={style.btn} disabled={isSubmitting}>
           {isSubmitting ? 'Creating account...' : 'Create Account'}
-          <FaArrowRight aria-hidden="true" />
+          {isSubmitting ? (
+            <span className={style.dSpin} aria-hidden="true" />
+          ) : (
+            <FaArrowRight aria-hidden="true" />
+          )}
         </button>
       </form>
 
@@ -219,21 +367,30 @@ export const RegisterPage = () => {
   );
 };
 
-/* ---------- Forgot password (OTP) ---------- */
+/* ---------- Forgot password (email -> OTP -> new password) ---------- */
+type FpStep = 'request' | 'verify' | 'reset';
+
+const FP_STEPS: { key: FpStep; label: string }[] = [
+  { key: 'request', label: 'Email' },
+  { key: 'verify', label: 'Verify' },
+  { key: 'reset', label: 'Reset' },
+];
+
 export const ForgotPasswordPage = () => {
   const router = useRouter();
   useGuestOnly();
 
-  const [step, setStep] = useState<'request' | 'verify'>('request');
-  const [mode, setMode] = useState<'login' | 'reset'>('login');
-  const [identifier, setIdentifier] = useState('');
+  const [step, setStep] = useState<FpStep>('request');
+  const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [demoCode, setDemoCode] = useState<string | null>(null);
+  const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [wait, setWait] = useState(0);
+
+  const stepIndex = FP_STEPS.findIndex((s) => s.key === step);
 
   // resend timer
   useEffect(() => {
@@ -242,99 +399,162 @@ export const ForgotPasswordPage = () => {
     return () => window.clearTimeout(timer);
   }, [wait]);
 
-  const request = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  // jump straight into the OTP box
+  useEffect(() => {
+    if (step === 'verify') document.getElementById('fpOtp')?.focus();
+  }, [step]);
+
+  // step 1: send the OTP (also used by "Resend OTP")
+  const sendCode = async (resend = false) => {
     setError('');
-    const parsed = parseIdentifier(identifier);
-    if (!parsed || parsed.type !== 'email') {
-      setError('Enter your email address. SMS OTP is not available yet.');
-      return;
-    }
     setBusy(true);
-    const res = await sendOtp(identifier);
+    const res = await forgotPassword(email);
     setBusy(false);
     if (!res.ok) {
       setError(res.message);
       return;
     }
-    setDemoCode(res.data.demoCode || null);
+    setEmail(res.data.email);
     setCode('');
+    setNotice(
+      resend
+        ? 'A new OTP has been sent to your email.'
+        : 'If this email is registered, an OTP has been sent. Please check your inbox and spam folder.'
+    );
     setStep('verify');
     setWait(30);
   };
 
-  const verify = async (e: React.FormEvent) => {
+  const onRequest = (e: React.FormEvent) => {
+    e.preventDefault();
+    sendCode(false);
+  };
+
+  // step 2: check the OTP
+  const onVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (!/^\d{6}$/.test(code)) {
-      setError('Enter the 6 digit OTP');
+      setError('Enter the 6 digit OTP.');
       return;
     }
-    if (mode === 'reset') {
-      if (password.length < 6) {
-        setError('Use at least 6 characters for the new password');
-        return;
-      }
-      if (password !== confirm) {
-        setError('Passwords do not match');
-        return;
-      }
-    }
     setBusy(true);
-    const res = await verifyOtp(
-      identifier,
-      code,
-      mode === 'reset' ? password : undefined
-    );
+    const res = await verifyResetOtp(email, code);
     setBusy(false);
     if (!res.ok) {
       setError(res.message);
       return;
     }
-    router.push(getNextPath());
+    setNotice('');
+    setStep('reset');
   };
+
+  // step 3: save the new password, then go to Login
+  const onReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (password.length < 6) {
+      setError('Use at least 6 characters for the new password.');
+      return;
+    }
+    if (password !== confirm) {
+      setError('Password and confirm password do not match.');
+      return;
+    }
+    setBusy(true);
+    const res = await resetPassword(email, code, password, confirm);
+    setBusy(false);
+    if (!res.ok) {
+      setError(res.message);
+      return;
+    }
+    try {
+      window.sessionStorage.setItem('gk-registered-id', email);
+    } catch {
+      /* ignore */
+    }
+    const next = getNextPath('');
+    router.push(
+      `/login?reset=1${next ? `&next=${encodeURIComponent(next)}` : ''}`
+    );
+  };
+
+  const changeEmail = () => {
+    setStep('request');
+    setCode('');
+    setNotice('');
+    setError('');
+  };
+
+  const subText = {
+    request:
+      'Enter your registered email address. We will send a one time OTP to it.',
+    verify: `Enter the 6 digit OTP sent to ${email}.`,
+    reset: 'OTP verified. Create a new password for your account.',
+  }[step];
+
+  const errorBox = error && (
+    <p className={style.errorBox} role="alert">
+      {error}
+    </p>
+  );
+
+  const spinner = <span className={style.dSpin} aria-hidden="true" />;
 
   return (
     <Shell
-      title="Forgot Password"
-      sub={
-        step === 'request'
-          ? 'Enter your email address. We will send a one time OTP to it.'
-          : `Enter the 6 digit OTP sent to ${identifier.trim()}.`
-      }
+      variant="forgot"
+      title={step === 'reset' ? 'Set New Password' : 'Forgot Password'}
+      sub={subText}
     >
-      {step === 'request' ? (
-        <form className={style.form} onSubmit={request} noValidate>
+      <ol className={style.steps} aria-label="Password reset progress">
+        {FP_STEPS.map((s, i) => (
+          <li
+            key={s.key}
+            className={
+              i < stepIndex ? style.stepDone : i === stepIndex ? style.stepOn : ''
+            }
+            aria-current={i === stepIndex ? 'step' : undefined}
+          >
+            <b>{i < stepIndex ? <FaCheck aria-hidden="true" /> : i + 1}</b>
+            {s.label}
+          </li>
+        ))}
+      </ol>
+
+      {step === 'request' && (
+        <form className={style.form} onSubmit={onRequest} noValidate>
           <TextField
-            id="fpId"
+            id="fpEmail"
             label="Email"
-            icon={<FaUser />}
-            type="text"
-            inputMode="text"
+            icon={<FaEnvelope />}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
             autoCapitalize="none"
             placeholder="name@example.com"
-            value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
           />
-          {error && (
-            <p className={style.errorBox} role="alert">
-              {error}
-            </p>
-          )}
+          {errorBox}
           <button type="submit" className={style.btn} disabled={busy}>
             {busy ? 'Sending OTP...' : 'Send OTP'}
-            <FaArrowRight aria-hidden="true" />
+            {busy ? spinner : <FaArrowRight aria-hidden="true" />}
           </button>
         </form>
-      ) : (
-        <form className={style.form} onSubmit={verify} noValidate>
-          {demoCode && (
-            <p className={style.demoBox}>
-              Demo mode: no email is sent. Your OTP is <b>{demoCode}</b>
+      )}
+
+      {step === 'verify' && (
+        <form className={style.form} onSubmit={onVerify} noValidate>
+          {notice && (
+            <p className={style.successBox} style={{ margin: 0 }} role="status">
+              <FaCheckCircle aria-hidden="true" />
+              <span>{notice}</span>
             </p>
           )}
 
           <input
+            id="fpOtp"
             className={style.otpInput}
             type="text"
             inputMode="numeric"
@@ -346,59 +566,15 @@ export const ForgotPasswordPage = () => {
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
           />
 
-          <div className={style.seg} role="tablist" aria-label="After OTP">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'login'}
-              onClick={() => setMode('login')}
-            >
-              Login one time
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'reset'}
-              onClick={() => setMode('reset')}
-            >
-              Set new password
-            </button>
-          </div>
+          {errorBox}
 
-          {mode === 'reset' && (
-            <>
-              <PasswordField
-                id="fpPw"
-                label="New Password"
-                autoComplete="new-password"
-                placeholder="At least 6 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <PasswordField
-                id="fpPw2"
-                label="Confirm New Password"
-                autoComplete="new-password"
-                placeholder="Re-enter new password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-              />
-            </>
-          )}
-
-          {error && (
-            <p className={style.errorBox} role="alert">
-              {error}
-            </p>
-          )}
-
-          <button type="submit" className={style.btn} disabled={busy}>
-            {busy
-              ? 'Verifying...'
-              : mode === 'reset'
-              ? 'Verify & Set Password'
-              : 'Verify & Login'}
-            <FaArrowRight aria-hidden="true" />
+          <button
+            type="submit"
+            className={style.btn}
+            disabled={busy || code.length !== 6}
+          >
+            {busy ? 'Verifying...' : 'Verify OTP'}
+            {busy ? spinner : <FaArrowRight aria-hidden="true" />}
           </button>
 
           <p className={style.switchLine} style={{ margin: 0 }}>
@@ -407,23 +583,42 @@ export const ForgotPasswordPage = () => {
               type="button"
               className={style.link}
               disabled={wait > 0 || busy}
-              onClick={() => request()}
+              onClick={() => sendCode(true)}
             >
               {wait > 0 ? `Resend in ${wait}s` : 'Resend OTP'}
             </button>
           </p>
           <p className={style.switchLine} style={{ margin: 0 }}>
-            <button
-              type="button"
-              className={style.link}
-              onClick={() => {
-                setStep('request');
-                setError('');
-              }}
-            >
-              Change mobile / email
+            <button type="button" className={style.link} onClick={changeEmail}>
+              Change email
             </button>
           </p>
+        </form>
+      )}
+
+      {step === 'reset' && (
+        <form className={style.form} onSubmit={onReset} noValidate>
+          <PasswordField
+            id="fpPw"
+            label="New Password"
+            autoComplete="new-password"
+            placeholder="At least 6 characters"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <PasswordField
+            id="fpPw2"
+            label="Confirm New Password"
+            autoComplete="new-password"
+            placeholder="Re-enter new password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+          />
+          {errorBox}
+          <button type="submit" className={style.btn} disabled={busy}>
+            {busy ? 'Saving...' : 'Reset Password'}
+            {busy ? spinner : <FaArrowRight aria-hidden="true" />}
+          </button>
         </form>
       )}
 

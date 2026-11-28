@@ -3,6 +3,8 @@ import React from 'react';
 
 import { HeroSection, WorkTogether } from '@/shared/components';
 import { HealthPackages } from '@/components/HealthPackages';
+import { HealthPackagesProvider } from '@/shared/context/HealthPackagesContext';
+import { getHealthPackagesData } from '@/shared/utils/healthPackagesApi';
 import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 import heroImg from '@/assets/images/about/about-bg.webp';
 
@@ -13,21 +15,28 @@ export const metadata = {
 };
 
 const HealthPackagesPage = async () => {
+  const bannerData = await useFetchLaravelData({ url: '/banners/healthcare' });
   const homePageContentData = await useFetchLaravelData({
     url: '/home-contents',
   });
   const workTogetherImage = homePageContentData?.work_together_image;
+  const { packages, filters } = await getHealthPackagesData();
 
   return (
     <>
       <HeroSection
         heroFor="healthcare"
-        backgroundImage={heroImg.src}
+        backgroundImage={bannerData?.data?.banner || heroImg.src}
         imagePosition="center 28%"
-        title="Healthcare Packages"
-        subtitle="Affordable checkups for you and your family"
+        title={bannerData?.data?.title || 'Healthcare Packages'}
+        subtitle={
+          bannerData?.data?.subtitle ||
+          'Affordable checkups for you and your family'
+        }
       />
-      <HealthPackages />
+      <HealthPackagesProvider packages={packages} filters={filters}>
+        <HealthPackages />
+      </HealthPackagesProvider>
       <WorkTogether image={workTogetherImage} />
     </>
   );

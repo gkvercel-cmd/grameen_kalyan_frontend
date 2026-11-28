@@ -1,29 +1,35 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
   FaArrowRight,
   FaCheck,
+  FaEye,
+  FaEyeSlash,
   FaIdCard,
+  FaRedo,
   FaSearch,
+  FaTag,
   FaTimes,
   FaUserCheck,
   FaUserMd,
-  FaUserPlus,
 } from 'react-icons/fa';
 
 import { IHealthPackage, formatBDT } from '@/data/healthPackages';
 import {
   CARD_VALIDITY_MONTHS,
-  CUSTOM_CONSULT_KEY,
   CardChoice,
   CustomerMode,
+  ICustomTest,
   buildCustomPackage,
-  getCardFeeAmount,
   getCartTotals,
-  getCustomTests,
 } from '@/shared/utils/healthPackagePricing';
+import { fetchCustomTests } from '@/shared/utils/healthPackagesApi';
+import { EMAIL_REGEX, loginUser } from '@/shared/utils/authService';
+import { useAuth } from '@/shared/context/AuthContext';
+import { useCharges } from '@/shared/hook/useCharges';
 
 import style from './healthPackages.module.scss';
 
@@ -32,21 +38,77 @@ interface ICustomPackageProps {
   onBook: (pkg: IHealthPackage, cardChoice: CardChoice) => void;
 }
 
+type Plan = 'regular' | 'card' | 'member';
+type MemberStep = 'email' | 'checking' | 'active' | 'expired';
+
 const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
-  const [mode, setMode] = useState<CustomerMode | null>(null);
+  // regular = new customer, no card | card = new customer takes card | member = existing member
+  const [plan, setPlan] = useState<Plan>('regular');
   const [selected, setSelected] = useState<string[]>([]);
   const [query, setQuery] = useState('');
-  const [askCard, setAskCard] = useState(false);
-  const [wantCard, setWantCard] = useState<boolean | null>(null);
   const [askDoctor, setAskDoctor] = useState(false);
 
-  const allTests = useMemo(() => getCustomTests(), []);
-  const cardFee = getCardFeeAmount() || 150;
-  const consultTest = allTests.find((t) => t.key === CUSTOM_CONSULT_KEY) || null;
-  // existing member OR new user who takes the card = discount rate
-  const isDiscount = mode === 'member' || wantCard === true;
-  // card fee is added once, only when a new user says Yes
-  const appliedCardFee = mode === 'regular' && wantCard === true ? cardFee : 0;
+  // tests from /api/tests
+  const [allTests, setAllTests] = useState<ICustomTest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+
+  // existing member verification
+  const { user } = useAuth();
+  const [step, setStep] = useState<MemberStep>('email');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  // card fee + doctor charge both come from the API
+  const { cardFee, doctor: doctorCharge } = useCharges();
+  const doctorStatus = doctorCharge?.status ?? 0;
+  const doctorAmount = doctorCharge?.amount ?? 0;
+  // status 1 = added to subtotal | 2 = optional (asked on Book Now) | 3 = free
+  const doctorNow = doctorStatus === 1 ? doctorAmount : 0;
+  const mode: CustomerMode = plan === 'member' ? 'member' : 'regular';
+  const memberReady = plan === 'member' && step === 'active';
+  // tests are shown only for new customers or a verified member
+  const showTests = plan !== 'member' || memberReady;
+  // card taker OR verified member = discount rate, otherwise regular rate
+  const isDiscount = plan === 'card' || memberReady;
+  // card fee is added once, only when a new customer takes the card
+  const appliedCardFee = plan === 'card' ? cardFee : 0;
+
+  const notice =
+    plan === 'member'
+      ? memberReady
+        ? 'Your Micro Health insurance Card is active. Discount rate on every test, no card fee.'
+        : 'Sign in with your email and password to see your member discount rate.'
+      : plan === 'card'
+      ? `On time micro health insurance card ${formatBDT(
+          cardFee
+        )} is added once to your total (valid ${CARD_VALIDITY_MONTHS} months).`
+      : 'No micro health insurance card. Regular rate applies and the package is valid for 1 month.';
+
+  const plans: { id: Plan; icon: React.ReactNode; title: string; sub: string }[] =
+    [
+      {
+        id: 'regular',
+        icon: <FaTag />,
+        title: 'New customer',
+        sub: 'No card · Regular rate',
+      },
+      {
+        id: 'card',
+        icon: <FaIdCard />,
+        title: 'Get Micro Health insurance Card',
+        sub: `Discount rate · ${formatBDT(cardFee)} one-time`,
+      },
+      {
+        id: 'member',
+        icon: <FaUserCheck />,
+        title: 'Existing member',
+        sub: 'Sign in · Discount rate',
+      },
+    ];
 
   // lock page scroll (the popup closes ONLY with the close button)
   useEffect(() => {
@@ -56,6 +118,20 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
       document.body.style.overflow = previous;
     };
   }, []);
+
+  // load the test list
+  const loadTests = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+    const list = await fetchCustomTests();
+    if (list) setAllTests(list);
+    else setLoadError(true);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadTests();
+  }, [loadTests]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -68,8 +144,8 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
   );
 
   const pkg = useMemo(
-    () => (mode && chosen.length ? buildCustomPackage(chosen, mode) : null),
-    [mode, chosen]
+    () => (showTests && chosen.length ? buildCustomPackage(chosen, mode) : null),
+    [showTests, mode, chosen]
   );
   const totals = useMemo(() => (pkg ? getCartTotals([pkg]) : null), [pkg]);
 
@@ -78,38 +154,72 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
     );
 
-  const changeType = () => {
-    setMode(null);
-    setWantCard(null);
-    setAskCard(false);
-    setSelected([]);
-    setQuery('');
+  // switching the option keeps the selected tests, only the rates change
+  const choosePlan = (next: Plan) => {
+    setPlan(next);
+    setError('');
   };
 
-  // New user / card expired -> Health Card Yes / No -> tests popup
-  const chooseCard = (yes: boolean) => {
-    setWantCard(yes);
-    setMode('regular');
-    setAskCard(false);
+  /* ---------- existing member: has_valid_card comes from the login API ---------- */
+  const runCheck = (hasValidCard?: boolean) => {
+    setStep(hasValidCard ? 'active' : 'expired');
   };
 
-  // send the package to the booking page (doctor consultation is optional)
+  // already logged in -> no sign in needed, use the saved has_valid_card
+  useEffect(() => {
+    if (plan === 'member' && user && step === 'email') {
+      runCheck(user.hasValidCard);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plan, user, step]);
+
+  // existing member: email + password sign in -> then check the Health Card
+  const signIn = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setError('');
+    const value = email.trim().toLowerCase();
+    if (!EMAIL_REGEX.test(value)) {
+      setError('Enter a valid email address.');
+      return;
+    }
+    if (!password) {
+      setError('Enter your password.');
+      return;
+    }
+    setBusy(true);
+    setStep('checking');
+    const res = await loginUser(value, password);
+    setBusy(false);
+    if (!res.ok) {
+      setStep('email');
+      setError(res.message);
+      return;
+    }
+    setPassword('');
+    runCheck(res.data.hasValidCard);
+  };
+
+  // send the package to the booking page
   const finishBooking = (withDoctor: boolean) => {
-    if (!mode) return;
-    const alreadyHas = !!consultTest && selected.includes(consultTest.key);
-    const tests =
-      withDoctor && consultTest && !alreadyHas ? [...chosen, consultTest] : chosen;
-    if (!tests.length) return;
+    if (!showTests || !chosen.length) return;
     const cardChoice: CardChoice =
-      mode === 'member' ? 'member' : wantCard ? 'yes' : 'no';
+      plan === 'member' ? 'member' : plan === 'card' ? 'yes' : 'no';
+
+    let doctor: IHealthPackage['doctor'];
+    if (doctorStatus === 1 || (doctorStatus === 2 && withDoctor)) {
+      doctor = { rate: doctorAmount, price: doctorAmount };
+    } else if (doctorStatus === 3) {
+      doctor = { rate: 0, price: 0, free: true };
+    }
+
     setAskDoctor(false);
-    onBook(buildCustomPackage(tests, mode), cardChoice);
+    onBook(buildCustomPackage(chosen, mode, doctor), cardChoice);
   };
 
-  // Book Now -> ask about doctor consultation (skipped if it is already selected)
+  // Book Now -> status 2 asks Yes / No, status 1 and 3 go straight on
   const handleBook = () => {
     if (!pkg) return;
-    if (consultTest && !selected.includes(consultTest.key)) setAskDoctor(true);
+    if (doctorStatus === 2 && doctorAmount > 0) setAskDoctor(true);
     else finishBooking(false);
   };
 
@@ -122,9 +232,7 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
       transition={{ duration: 0.2 }}
     >
       <motion.div
-        className={`${style.modalSheet} ${style.cpSheet} ${
-          askCard ? style.cpSheetSm : ''
-        }`}
+        className={`${style.modalSheet} ${style.cpSheet}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="cp-title"
@@ -143,258 +251,312 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
           <FaTimes />
         </button>
 
-        {askCard ? (
-          /* ---------------- Step 1b: Health Card Yes / No ---------------- */
-          <div className={style.cpBody}>
-            <span className={style.cpAskIcon} aria-hidden="true">
-              <FaIdCard />
-            </span>
-            <div className={style.modalHead}>
-              <span className={style.eyebrow}>Health Card</span>
-              <h3 id="cp-title">Do you want a Health Card?</h3>
-            </div>
-            <p className={style.cpLead}>
-              One-time card fee {formatBDT(cardFee)}, valid {CARD_VALIDITY_MONTHS}{' '}
-              months. With the card you get the discount rate on every test.
-            </p>
-
-            <div className={style.cpChoices}>
-              <button
-                type="button"
-                className={`${style.cpChoice} ${style.cpChoicePrimary}`}
-                onClick={() => chooseCard(true)}
-              >
-                <FaCheck aria-hidden="true" />
-                <span>
-                  <b>Yes, I want the card</b>
-                  <small>
-                    Discount rate on every test · One-time fee {formatBDT(cardFee)}
-                  </small>
-                </span>
-                <FaArrowRight aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className={style.cpChoice}
-                onClick={() => chooseCard(false)}
-              >
-                <FaTimes aria-hidden="true" />
-                <span>
-                  <b>No, thanks</b>
-                  <small>Regular rate · No card fee · Valid 1 month</small>
-                </span>
-                <FaArrowRight aria-hidden="true" />
-              </button>
-            </div>
-
-            <button
-              type="button"
-              className={style.cpAskLink}
-              onClick={() => setAskCard(false)}
-            >
-              Back
-            </button>
-          </div>
-        ) : !mode ? (
-          /* ---------------- Step 1: who are you? ---------------- */
+        <>
           <div className={style.cpBody}>
             <div className={style.modalHead}>
               <span className={style.eyebrow}>Customize Package</span>
-              <h3 id="cp-title">Build your own package</h3>
+              <h3 id="cp-title">Choose your tests</h3>
             </div>
-            <p className={style.cpLead}>
-              First tell us which one describes you. It decides the test rates
-              you will see.
+
+            {/* ---------- 3 options ---------- */}
+            <div
+              className={style.cpPlans}
+              role="radiogroup"
+              aria-label="Customer type"
+            >
+              {plans.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={plan === p.id}
+                  className={`${style.cpPlan} ${
+                    plan === p.id ? style.cpPlanOn : ''
+                  }`}
+                  onClick={() => choosePlan(p.id)}
+                >
+                  <span className={style.cpPlanHead}>
+                    <span className={style.cpPlanIcon} aria-hidden="true">
+                      {p.icon}
+                    </span>
+                    <strong>{p.title}</strong>
+                  </span>
+                  <small className={style.cpPlanSub}>{p.sub}</small>
+                </button>
+              ))}
+            </div>
+
+            <p className={`${style.cardNote} ${style.cpNotice}`}>
+              <FaIdCard aria-hidden="true" />
+              <span>{notice}</span>
             </p>
 
-            <div className={style.cpTypes} role="radiogroup" aria-label="Customer type">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={false}
-                className={style.cpType}
-                onClick={() => setMode('member')}
-              >
-                <span className={style.cpTypeIcon} aria-hidden="true">
-                  <FaUserCheck />
-                </span>
-                <span className={style.cpTypeText}>
-                  <strong>Existing member</strong>
-                  <small>
-                    I bought a package within the last {CARD_VALIDITY_MONTHS}{' '}
-                    months.
-                  </small>
-                  <em>Discount rate on every test · No card fee</em>
-                </span>
-                <FaArrowRight aria-hidden="true" />
-              </button>
+            {/* ---------- existing member: verify ---------- */}
+            {plan === 'member' && !memberReady && (
+              <div className={style.cpVerify}>
+                {step === 'checking' && (
+                  <p className={style.cpVerifyText} role="status">
+                    <FaRedo className={style.cpSpin} aria-hidden="true" />{' '}
+                    Checking your Health Card…
+                  </p>
+                )}
 
-              <button
-                type="button"
-                role="radio"
-                aria-checked={false}
-                className={style.cpType}
-                onClick={() => setAskCard(true)}
-              >
-                <span className={style.cpTypeIcon} aria-hidden="true">
-                  <FaUserPlus />
-                </span>
-                <span className={style.cpTypeText}>
-                  <strong>New user or card expired</strong>
-                  <small>
-                    First time here, or my last package was bought more than{' '}
-                    {CARD_VALIDITY_MONTHS} months ago.
-                  </small>
-                  <em>Health Card option · Card fee {formatBDT(cardFee)}</em>
-                </span>
-                <FaArrowRight aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        ) : (
-          /* ---------------- Step 2: choose tests ---------------- */
-          <>
-            <div className={style.cpBody}>
-              <div className={style.modalHead}>
-                <span className={style.eyebrow}>Customize Package</span>
-                <h3 id="cp-title">Choose your tests</h3>
-              </div>
-
-              <div className={style.cpMode}>
-                <span>
-                  {mode === 'member' ? <FaUserCheck /> : <FaUserPlus />}
-                  {mode === 'member'
-                    ? 'Existing member · Discount rate'
-                    : wantCard
-                    ? 'Health Card · Discount rate'
-                    : 'No card · Regular rate'}
-                </span>
-                <button type="button" onClick={changeType}>
-                  Change
-                </button>
-              </div>
-
-              <p className={`${style.cardNote} ${style.cpNotice}`}>
-                <FaIdCard aria-hidden="true" />
-                <span>
-                  {mode === 'member'
-                    ? 'No card fee. Our team will verify your previous purchase before confirming.'
-                    : wantCard
-                    ? `One-time Health Card fee ${formatBDT(
-                        cardFee
-                      )} is added once to your total (valid ${CARD_VALIDITY_MONTHS} months).`
-                    : 'No Health Card. Regular rate applies and the package is valid for 1 month.'}
-                </span>
-              </p>
-
-              <div className={style.cpSearch}>
-                <FaSearch aria-hidden="true" />
-                <input
-                  type="text"
-                  autoComplete="off"
-                  placeholder="Search a test (e.g. CBC, TSH)"
-                  aria-label="Search tests"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-                {query && (
-                  <button
-                    type="button"
-                    onClick={() => setQuery('')}
-                    aria-label="Clear search"
+                {step === 'email' && (
+                  <form
+                    onSubmit={signIn}
+                    noValidate
+                    className={style.cpVerifyForm}
                   >
-                    <FaTimes />
-                  </button>
-                )}
-              </div>
+                    <h4 className={style.cpVerifyTitle}>
+                      <FaUserCheck aria-hidden="true" /> Member sign in
+                    </h4>
+                    <p className={style.cpVerifyText}>
+                      Sign in with the email and password of your Grameen Kalyan
+                      account to check your Health Card.
+                    </p>
 
-              <div className={style.cpToolbar}>
-                <span>
-                  {visible.length} {visible.length === 1 ? 'test' : 'tests'}
-                </span>
-                {selected.length > 0 && (
-                  <button type="button" onClick={() => setSelected([])}>
-                    Clear selection
-                  </button>
-                )}
-              </div>
+                    <input
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      className={style.cpVerifyInput}
+                      placeholder="Email address"
+                      aria-label="Email address"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
 
-              <ul className={style.cpList}>
-                {visible.length === 0 && (
-                  <li className={style.cpEmpty}>No test found for “{query}”</li>
-                )}
-                {visible.map((t) => {
-                  const on = selected.includes(t.key);
-                  return (
-                    <li key={t.key}>
-                      <label
-                        className={`${style.cpRow} ${on ? style.cpRowOn : ''}`}
+                    <div className={style.cpPwWrap}>
+                      <input
+                        type={showPw ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        className={`${style.cpVerifyInput} ${style.cpPwInput}`}
+                        placeholder="Password"
+                        aria-label="Password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className={style.cpPwEye}
+                        onClick={() => setShowPw((s) => !s)}
+                        aria-label={showPw ? 'Hide password' : 'Show password'}
                       >
-                        <input
-                          type="checkbox"
-                          checked={on}
-                          onChange={() => toggle(t.key)}
-                        />
-                        <span className={style.cpCheck} aria-hidden="true">
-                          <FaCheck />
-                        </span>
-                        <span className={style.cpName}>{t.name}</span>
-                        <span className={style.cpRate}>
-                          {isDiscount ? (
-                            <>
-                              {t.rate > t.price && <s>{formatBDT(t.rate)}</s>}
-                              <b>{t.price === 0 ? 'FREE' : formatBDT(t.price)}</b>
-                            </>
-                          ) : (
-                            <b>{formatBDT(t.rate)}</b>
-                          )}
-                        </span>
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+                        {showPw ? <FaEyeSlash /> : <FaEye />}
+                      </button>
+                    </div>
 
-            <div className={style.cpFoot}>
-              <div className={style.cpSum}>
-                <span>
-                  {chosen.length} {chosen.length === 1 ? 'test' : 'tests'}{' '}
-                  selected
-                </span>
-                <strong>
-                  {formatBDT(
-                    totals
-                      ? (isDiscount ? totals.packagesPrice : totals.packagesRate) +
-                          appliedCardFee
-                      : 0
-                  )}
-                </strong>
-                {totals && appliedCardFee > 0 && (
-                  <small>
-                    Incl. {formatBDT(appliedCardFee)} one-time card fee
-                  </small>
+                    {error && (
+                      <p className={style.cpVerifyError} role="alert">
+                        {error}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      className={`${style.cpVerifyBtn} ${style.cpVerifyBtnFull}`}
+                      disabled={busy}
+                    >
+                      {busy ? 'Signing in…' : 'Sign in & check card'}
+                    </button>
+
+                    <div className={style.cpVerifyLinks}>
+                      <Link href="/forgot-password">Forgot password?</Link>
+                      <button
+                        type="button"
+                        className={style.cpLinkBtn}
+                        onClick={() => choosePlan('regular')}
+                      >
+                        I am a new customer
+                      </button>
+                    </div>
+                  </form>
                 )}
-                {isDiscount && totals && totals.saved > 0 && (
-                  <small>You save {formatBDT(totals.saved)}</small>
+
+                {step === 'expired' && (
+                  <>
+                    <h4 className={style.cpVerifyTitle}>
+                      <FaIdCard aria-hidden="true" /> No active Health Card found
+                    </h4>
+                    <p className={style.cpVerifyText}>
+                      Your previous card is not valid any more. Get a new Health
+                      Card to continue and enjoy the discount rate on every test.
+                    </p>
+                    <div className={style.cpChoices}>
+                      <button
+                        type="button"
+                        className={`${style.cpChoice} ${style.cpChoicePrimary}`}
+                        onClick={() => choosePlan('card')}
+                      >
+                        <FaCheck aria-hidden="true" />
+                        <span>
+                          <b>Get Micro Health insurance Card</b>
+                          <small>
+                            Discount rate · One-time fee {formatBDT(cardFee)}
+                          </small>
+                        </span>
+                        <FaArrowRight aria-hidden="true" />
+                      </button>
+                    </div>
+                  </>
                 )}
               </div>
-              <button
-                type="button"
-                className={`${style.btn} ${style.btnPrimary} ${style.cpBook}`}
-                disabled={!pkg}
-                onClick={handleBook}
-              >
-                Book Now
-                <FaArrowRight />
-              </button>
+            )}
+
+            {/* ---------- tests ---------- */}
+            {showTests && (
+              <>
+                {loading ? (
+                  <ul className={style.cpList} aria-busy="true">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <li key={i} className={style.cpSkelRow} />
+                    ))}
+                  </ul>
+                ) : loadError ? (
+                  <div className={style.cpEmpty}>
+                    Could not load the tests.{' '}
+                    <button
+                      type="button"
+                      className={style.cpLinkBtn}
+                      onClick={loadTests}
+                    >
+                      Retry
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className={style.cpSearch}>
+                      <FaSearch aria-hidden="true" />
+                      <input
+                        type="text"
+                        autoComplete="off"
+                        placeholder="Search a test (e.g. CBC, TSH)"
+                        aria-label="Search tests"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                      />
+                      {query && (
+                        <button
+                          type="button"
+                          onClick={() => setQuery('')}
+                          aria-label="Clear search"
+                        >
+                          <FaTimes />
+                        </button>
+                      )}
+                    </div>
+
+                    <div className={style.cpToolbar}>
+                      <span>
+                        {visible.length} {visible.length === 1 ? 'test' : 'tests'}
+                      </span>
+                      {selected.length > 0 && (
+                        <button type="button" onClick={() => setSelected([])}>
+                          Clear selection
+                        </button>
+                      )}
+                    </div>
+
+                    <ul className={style.cpList}>
+                      {visible.length === 0 && (
+                        <li className={style.cpEmpty}>
+                          {query ? `No test found for “${query}”` : 'No tests available'}
+                        </li>
+                      )}
+                      {visible.map((t) => {
+                        const on = selected.includes(t.key);
+                        return (
+                          <li key={t.key}>
+                            <label
+                              className={`${style.cpRow} ${
+                                on ? style.cpRowOn : ''
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={on}
+                                onChange={() => toggle(t.key)}
+                              />
+                              <span className={style.cpCheck} aria-hidden="true">
+                                <FaCheck />
+                              </span>
+                              <span className={style.cpName}>{t.name}</span>
+                              <span className={style.cpRate}>
+                                {isDiscount ? (
+                                  <>
+                                    {t.rate > t.price && (
+                                      <s>{formatBDT(t.rate)}</s>
+                                    )}
+                                    <b>
+                                      {t.price === 0 ? 'FREE' : formatBDT(t.price)}
+                                    </b>
+                                  </>
+                                ) : (
+                                  <b>{formatBDT(t.rate)}</b>
+                                )}
+                              </span>
+                            </label>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </>
+                )}
+              </>
+            )}
+          </div>
+
+          <div className={style.cpFoot}>
+            <div className={style.cpSum}>
+              <span>
+                {chosen.length} {chosen.length === 1 ? 'test' : 'tests'} selected
+              </span>
+              <strong>
+                {formatBDT(
+                  totals
+                    ? (isDiscount ? totals.packagesPrice : totals.packagesRate) +
+                        appliedCardFee +
+                        doctorNow
+                    : 0
+                )}
+              </strong>
+              {totals && (
+                <small>
+                  Tests{' '}
+                  {formatBDT(
+                    isDiscount ? totals.packagesPrice : totals.packagesRate
+                  )}
+                  {doctorStatus === 1 && doctorAmount > 0
+                    ? ` + Doctor ${formatBDT(doctorAmount)}`
+                    : ''}
+                  {doctorStatus === 3 ? ' + Doctor FREE' : ''}
+                  {doctorStatus === 2 ? ' · Doctor optional' : ''}
+                </small>
+              )}
+              {totals && appliedCardFee > 0 && (
+                <small>
+                  Incl. {formatBDT(appliedCardFee)} one-time card fee
+                </small>
+              )}
+              {isDiscount && totals && totals.saved > 0 && (
+                <small>You save {formatBDT(totals.saved)}</small>
+              )}
             </div>
-          </>
-        )}
+            <button
+              type="button"
+              className={`${style.btn} ${style.btnPrimary} ${style.cpBook}`}
+              disabled={!pkg}
+              onClick={handleBook}
+            >
+              Book Now
+              <FaArrowRight />
+            </button>
+          </div>
+        </>
       </motion.div>
 
       {/* ---------------- Doctor consultation popup (on Book Now) ---------------- */}
-      {askDoctor && consultTest && (
+      {askDoctor && doctorStatus === 2 && (
         <div className={`${style.modalOverlay} ${style.cpAskOverlay}`}>
           <motion.div
             className={`${style.modalSheet} ${style.cpSheetSm}`}
@@ -415,7 +577,7 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
             <p className={style.cpLead}>
               Meet a health center doctor (MBBS) for{' '}
               <strong>
-                {formatBDT(isDiscount ? consultTest.price : consultTest.rate)}
+                {formatBDT(doctorAmount)}
               </strong>
               . It is added to your total only if you say Yes.
             </p>
@@ -430,7 +592,7 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
                 <span>
                   <b>Yes, add consultation</b>
                   <small>
-                    + {formatBDT(isDiscount ? consultTest.price : consultTest.rate)} added to total
+                    + {formatBDT(doctorAmount)} added to total
                   </small>
                 </span>
                 <FaArrowRight aria-hidden="true" />

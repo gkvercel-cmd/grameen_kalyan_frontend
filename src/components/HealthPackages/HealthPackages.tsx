@@ -1,8 +1,9 @@
 // ================= START: HealthPackages.tsx =================
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { IconType } from 'react-icons';
 import {
@@ -15,6 +16,9 @@ import {
   FaHeartbeat,
   FaIdCard,
   FaPercent,
+  FaPhoneAlt,
+  FaRedo,
+  FaShoppingBag,
   FaShoppingCart,
   FaSlidersH,
   FaTint,
@@ -23,12 +27,14 @@ import {
 } from 'react-icons/fa';
 
 import {
-  HEALTH_PACKAGES,
-  PACKAGE_FILTERS,
   IHealthPackage,
+  IPackageFilter,
   PackageIconKey,
   formatBDT,
 } from '@/data/healthPackages';
+import { getHealthPackagesData } from '@/shared/utils/healthPackagesApi';
+import { useHealthPackageContent } from '@/shared/utils/healthPackageContentApi';
+import { useHealthPackages } from '@/shared/context/HealthPackagesContext';
 import {
   getHealthPackageCart,
   saveHealthPackageCart,
@@ -41,6 +47,7 @@ import {
   getPackageCore,
 } from '@/shared/utils/healthPackagePricing';
 
+import { useCharges } from '@/shared/hook/useCharges';
 import { useCheckout } from '@/components/Auth/useCheckout';
 import CustomPackage from './CustomPackage';
 import style from './healthPackages.module.scss';
@@ -55,13 +62,16 @@ const ICONS: Record<PackageIconKey, IconType> = {
   senior: FaUserClock,
 };
 
-const FEATURES = [
-  { icon: FaIdCard, text: 'Healthcare Card for up to 6 family members' },
-  { icon: FaUserMd, text: 'Doctor consultation with every package' },
-  { icon: FaPercent, text: 'Special discounted diagnostic rates' },
-];
+const FEATURE_ICONS = [FaIdCard, FaUserMd, FaPercent];
 
-const CARD_FEE = getCardFeeAmount();
+// makes "only once" bold, like the old design
+const highlightOnce = (text: string) =>
+  text
+    .split(/(only once)/i)
+    .map((part, i) =>
+      /^only once$/i.test(part) ? <b key={i}>{part}</b> : part
+    );
+
 /* ---------------------------- Package card ---------------------------- */
 interface IPackageCardProps {
   pkg: IHealthPackage;
@@ -79,7 +89,8 @@ const PackageCard = ({
   onBuy,
 }: IPackageCardProps) => {
   const Icon = ICONS[pkg.icon];
-  const { tests, rate, price, save, percent, testCount } = getPackageCore(pkg);
+  const { tests, doctor, rate, price, save, percent, testCount } =
+    getPackageCore(pkg);
   const cardFee = getCardFee(pkg);
 
   return (
@@ -93,14 +104,16 @@ const PackageCard = ({
       >
         {/* header image (16:5) */}
         <div className={style.cardMedia}>
-          <Image
-            className={style.cardImg}
-            src={pkg.image}
-            alt={pkg.name}
-            fill
-            sizes="(max-width: 700px) 100vw, (max-width: 1180px) 50vw, (max-width: 1599px) 33vw, 25vw"
-            style={{ objectPosition: pkg.imagePosition || 'center' }}
-          />
+          {pkg.image && (
+            <Image
+              className={style.cardImg}
+              src={pkg.image}
+              alt={pkg.name}
+              fill
+              sizes="(max-width: 700px) 100vw, (max-width: 1180px) 50vw, (max-width: 1599px) 33vw, 25vw"
+              style={{ objectPosition: pkg.imagePosition || 'center' }}
+            />
+          )}
           {save > 0 && (
             <span className={style.ribbon}>
               Save {save.toLocaleString('en-US')}
@@ -147,6 +160,24 @@ const PackageCard = ({
             </li>
           ))}
         </ul>
+
+        {/* Doctor Consultation Charge (outside the test list) */}
+        {doctor && (
+          <div className={style.doctorRow}>
+            <span className={style.doctorLabel}>
+              <FaUserMd aria-hidden="true" />
+              Doctor Consultation Charge
+            </span>
+            <span className={style.rate}>
+              {doctor.rate > doctor.price && <s>{formatBDT(doctor.rate)}</s>}
+              {doctor.price === 0 ? (
+                <em className={style.free}>FREE</em>
+              ) : (
+                <b className={style.ratePrice}>{formatBDT(doctor.price)}</b>
+              )}
+            </span>
+          </div>
+        )}
 
         {/* price + actions */}
         <footer className={style.cardFoot}>
@@ -204,22 +235,56 @@ const PackageCard = ({
 
 /* ------------------------------ Main section ------------------------------ */
 const HealthPackages = () => {
+  const { cardFee: CARD_FEE } = useCharges();
+  const content = useHealthPackageContent();
+  const features = [
+    content.feature_one,
+    content.feature_two,
+    content.feature_three,
+  ]
+    .map((text, i) => ({ icon: FEATURE_ICONS[i], text }))
+    .filter((item) => item.text);
+  const { packages: serverPackages, filters: serverFilters } =
+    useHealthPackages();
+  const [packages, setPackages] = useState<IHealthPackage[]>(serverPackages);
+  const [filters, setFilters] = useState<IPackageFilter[]>(serverFilters);
+  const [loadState, setLoadState] = useState<
+    'ready' | 'loading' | 'error' | 'empty'
+  >(serverPackages.length ? 'ready' : 'loading');
+
+  const loadPackages = useCallback(async () => {
+    setLoadState('loading');
+    const data = await getHealthPackagesData();
+    if (data.packages.length) {
+      setPackages(data.packages);
+      setFilters(data.filters);
+      setLoadState('ready');
+    } else {
+      setLoadState(data.failed ? 'error' : 'empty');
+    }
+  }, []);
+
+  // server list was empty (API blocked/slow on the server) -> load in the browser
+  useEffect(() => {
+    if (!serverPackages.length) loadPackages();
+  }, [serverPackages.length, loadPackages]);
   const [filter, setFilter] = useState<string>('all');
   const [cart, setCart] = useState<string[]>([]);
   const [cartReady, setCartReady] = useState(false);
   const [customizing, setCustomizing] = useState(false);
   const { startCheckout, checkoutGate, gateOpen } = useCheckout();
 
-  // load the saved cart once
+  // load the saved cart once the package list is available
   useEffect(() => {
+    if (!packages.length) return; // list not loaded yet - keep the saved cart
     try {
       const saved = getHealthPackageCart();
-      setCart(saved.filter((id) => HEALTH_PACKAGES.some((pkg) => pkg.id === id)));
+      setCart(saved.filter((id) => packages.some((pkg) => pkg.id === id)));
     } catch (e) {
       // storage blocked or corrupted - start with an empty cart
     }
     setCartReady(true);
-  }, []);
+  }, [packages]);
 
   // keep the cart saved
   useEffect(() => {
@@ -234,17 +299,17 @@ const HealthPackages = () => {
   const visible = useMemo(
     () =>
       filter === 'all'
-        ? HEALTH_PACKAGES
-        : HEALTH_PACKAGES.filter((pkg) => pkg.category === filter),
-    [filter]
+        ? packages
+        : packages.filter((pkg) => pkg.category === filter),
+    [filter, packages]
   );
 
   const cartItems = useMemo(
     () =>
       cart
-        .map((id) => HEALTH_PACKAGES.find((pkg) => pkg.id === id))
+        .map((id) => packages.find((pkg) => pkg.id === id))
         .filter(Boolean) as IHealthPackage[],
-    [cart]
+    [cart, packages]
   );
 
   const cartTotals = useMemo(() => getCartTotals(cartItems), [cartItems]);
@@ -276,20 +341,17 @@ const HealthPackages = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            <span className={style.eyebrow}>Affordable Checkups for your loved ones</span>
+            <span className={style.eyebrow}>{content.heading}</span>
             <h2 className={style.title}>
-              Our Healthcare <span>Packages</span>
+              {content.title_one} <span>{content.title_two}</span>
             </h2>
             <span className={style.titleBar} />
-            <p className={style.lead}>
-              Choose a package made for you and your family. Quality diagnostic
-              tests and doctor consultation at special discounted prices.
-            </p>
+            <p className={style.lead}>{content.description}</p>
           </motion.div>
 
           {/* ---------- Highlights ---------- */}
           <ul className={style.features}>
-            {FEATURES.map(({ icon: Icon, text }) => (
+            {features.map(({ icon: Icon, text }) => (
               <li key={text}>
                 <span aria-hidden="true">
                   <Icon />
@@ -307,14 +369,19 @@ const HealthPackages = () => {
             </span>
             <div>
               <strong>
-                One-time Health Card fee: {formatBDT(CARD_FEE)}
+                {content.health_card_title ||
+                  `On time micro health insurance card: ${formatBDT(CARD_FEE)}`}
               </strong>
-              <p>
-                Pay it <b>only once</b> and book as many packages as you need
-                within {CARD_VALIDITY_MONTHS} months. Package prices below do
-                not include the card fee, and it is added to your total just
-                one time.
-              </p>
+              {content.health_card_description ? (
+                <p>{highlightOnce(content.health_card_description)}</p>
+              ) : (
+                <p>
+                  Pay it <b>only once</b> and book as many packages as you need
+                  within {CARD_VALIDITY_MONTHS} months. Package prices below do
+                  not include the card fee, and it is added to your total just
+                  one time.
+                </p>
+              )}
             </div>
           </div>
 
@@ -325,8 +392,8 @@ const HealthPackages = () => {
                 <FaSlidersH />
               </span>
               <div>
-                <strong>Can’t find the right package?</strong>
-                <p>Pick only the tests you need and build your own package.</p>
+                <strong>{content.custom_package_title}</strong>
+                <p>{content.custom_package_description}</p>
               </div>
             </div>
             <button
@@ -335,19 +402,19 @@ const HealthPackages = () => {
               onClick={() => setCustomizing(true)}
             >
               <FaSlidersH aria-hidden="true" />
-              Customize Package
+              {content.custom_package_button_text}
             </button>
           </div>
           </div>
 
           {/* ---------- Filters ---------- */}
+          {loadState === 'ready' && (
           <div className={style.filters} role="tablist" aria-label="Packages">
-            {PACKAGE_FILTERS.map((item) => {
+            {filters.map((item) => {
               const count =
                 item.key === 'all'
-                  ? HEALTH_PACKAGES.length
-                  : HEALTH_PACKAGES.filter((p) => p.category === item.key)
-                      .length;
+                  ? packages.length
+                  : packages.filter((p) => p.category === item.key).length;
               return (
                 <button
                   key={item.key}
@@ -365,20 +432,78 @@ const HealthPackages = () => {
               );
             })}
           </div>
+          )}
+
+          {/* ---------- Loading skeleton ---------- */}
+          {loadState === 'loading' && (
+            <div className={style.cards} aria-busy="true" aria-live="polite">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className={`${style.card} ${style.skeletonCard}`}>
+                  <span className={style.skMedia} />
+                  <span className={`${style.skLine} ${style.skTitle}`} />
+                  <span className={style.skLine} />
+                  <span className={style.skLine} />
+                  <span className={style.skLine} />
+                  <span className={`${style.skLine} ${style.skBtn}`} />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* ---------- Error / empty state ---------- */}
+          {(loadState === 'error' || loadState === 'empty') && (
+            <div className={style.stateBox} role="status">
+              <span className={style.stateIcon} aria-hidden="true">
+                {loadState === 'error' ? <FaRedo /> : <FaHandHoldingHeart />}
+              </span>
+              <h3>
+                {loadState === 'error'
+                  ? 'Could not load the packages'
+                  : 'Packages are coming soon'}
+              </h3>
+              <p>
+                {loadState === 'error'
+                  ? 'Please check your internet connection and try again.'
+                  : 'We are updating our health packages. Please check back shortly.'}
+              </p>
+              <div className={style.stateActions}>
+                <button
+                  type="button"
+                  className={`${style.btn} ${style.btnPrimary}`}
+                  onClick={loadPackages}
+                >
+                  <FaRedo aria-hidden="true" />
+                  Try Again
+                </button>
+                <a
+                  className={`${style.btn} ${style.btnGhost}`}
+                  href="tel:+8801334944640"
+                >
+                  <FaPhoneAlt aria-hidden="true" />
+                  Call Us
+                </a>
+              </div>
+            </div>
+          )}
 
           {/* ---------- Cards ---------- */}
-          <div className={style.cards}>
-            {visible.map((pkg, index) => (
-              <PackageCard
-                key={pkg.id}
-                pkg={pkg}
-                index={index}
-                inCart={cart.includes(pkg.id)}
-                onToggle={toggleCart}
-                onBuy={(id) => startCheckout({ ids: [id] })}
-              />
+          {loadState === 'ready' &&
+            (visible.length ? (
+              <div className={style.cards}>
+                {visible.map((pkg, index) => (
+                  <PackageCard
+                    key={pkg.id}
+                    pkg={pkg}
+                    index={index}
+                    inCart={cart.includes(pkg.id)}
+                    onToggle={toggleCart}
+                    onBuy={(id) => startCheckout({ ids: [id] })}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className={style.note}>No packages in this category yet.</p>
             ))}
-          </div>
 
           <p className={style.note}>
             All prices are in Bangladeshi Taka (BDT).
@@ -430,6 +555,29 @@ const HealthPackages = () => {
             </div>
           )}
         </AnimatePresence>
+
+        {/* ---------- Side cart (right edge, vertically centered) ---------- */}
+        {!gateOpen && !customizing && (
+          <Link
+            href="/cart"
+            className={`${style.sideCart} ${
+              cartItems.length ? style.sideCartActive : ''
+            }`}
+            aria-label={`Open cart, ${cartItems.length} ${
+              cartItems.length === 1 ? 'package' : 'packages'
+            }, total ${formatBDT(cartTotals.total)}`}
+          >
+            <span className={style.sideCartTop}>
+              <FaShoppingBag aria-hidden="true" />
+              <small key={cartItems.length}>
+                {cartItems.length} {cartItems.length === 1 ? 'Item' : 'Items'}
+              </small>
+            </span>
+            <span className={style.sideCartTotal}>
+              ৳{cartTotals.total.toLocaleString('en-US')}
+            </span>
+          </Link>
+        )}
 
         {/* ---------- Existing user / new customer popup ---------- */}
         {checkoutGate}

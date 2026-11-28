@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BiSolidDownArrow } from 'react-icons/bi';
-import { FaShoppingCart, FaUserCircle } from 'react-icons/fa';
+import { FaUserCircle } from 'react-icons/fa';
 import {
   FaFacebookF,
   FaYoutube,
@@ -14,11 +14,12 @@ import {
 } from 'react-icons/fa';
 
 import { IMAGE_BASE_URL } from '@/config';
-import {
-  getHealthPackageCartCount,
-  HEALTH_PACKAGE_CART_EVENT,
-} from '@/shared/utils/healthPackageCart';
+// import {
+//   getHealthPackageCartCount,
+//   HEALTH_PACKAGE_CART_EVENT,
+// } from '@/shared/utils/healthPackageCart';
 import { useAuth } from '@/shared/context/AuthContext';
+import { useSetting } from '@/shared/context/SettingContext';
 import style from './mainNavbar.module.scss';
 import LanguageSwitcher from './LanguageSwitcher';
 
@@ -46,19 +47,6 @@ interface IMenuItem {
   children?: { label: string; href: string }[];
 }
 
-const socials = [
-  { icon: FaFacebookF, href: 'https://www.facebook.com/share/1Fam3kM6je/' },
-  { icon: FaYoutube, href: 'https://www.youtube.com/@GrameenKalyan1996' },
-  {
-    icon: FaInstagram,
-    href: 'https://www.instagram.com/explore/locations/118227903152262/grameen-kalyan/',
-  },
-  {
-    icon: FaLinkedinIn,
-    href: 'https://www.linkedin.com/company/grameenkalyan/?originalSubdomain=bd',
-  },
-];
-
 const Navbar = ({
   badgeImage,
   logoImage,
@@ -69,12 +57,21 @@ const Navbar = ({
   const [toggle, setToggle] = useState(false);
   // which dropdown is open on mobile (tap to open/close)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const [cartCount, setCartCount] = useState(0);
+  // const [cartCount, setCartCount] = useState(0);
   const { user } = useAuth();
+  const setting = useSetting();
+
+  // Instagram setting API te nei, tai ager link ta-i thakbe
+  const socials = [
+    { icon: FaFacebookF, href: setting.facebook_link },
+    { icon: FaYoutube, href: setting.youtube_link },
+    { icon: FaInstagram, href: setting.instagram_link },
+    { icon: FaLinkedinIn, href: setting.linkedin_link },
+  ].filter((s) => s.href) as { icon: typeof FaFacebookF; href: string }[];
 
   const safeDonates = Array.isArray(donates) ? donates : [];
   const safeServices = Array.isArray(services) ? services : [];
-  const logoSrc = IMAGE_BASE_URL + logoImage;
+  const logoSrc = setting.logo || IMAGE_BASE_URL + logoImage;
   const badgeSrc = IMAGE_BASE_URL + badgeImage;
 
   const menu: IMenuItem[] = [
@@ -145,17 +142,17 @@ const Navbar = ({
     setOpenDropdown(null);
   }, [pathName]);
 
-  useEffect(() => {
-    const syncCartCount = () => setCartCount(getHealthPackageCartCount());
+  // useEffect(() => {
+  //   const syncCartCount = () => setCartCount(getHealthPackageCartCount());
 
-    syncCartCount();
-    window.addEventListener(HEALTH_PACKAGE_CART_EVENT, syncCartCount);
-    window.addEventListener('storage', syncCartCount);
-    return () => {
-      window.removeEventListener(HEALTH_PACKAGE_CART_EVENT, syncCartCount);
-      window.removeEventListener('storage', syncCartCount);
-    };
-  }, []);
+  //   syncCartCount();
+  //   window.addEventListener(HEALTH_PACKAGE_CART_EVENT, syncCartCount);
+  //   window.addEventListener('storage', syncCartCount);
+  //   return () => {
+  //     window.removeEventListener(HEALTH_PACKAGE_CART_EVENT, syncCartCount);
+  //     window.removeEventListener('storage', syncCartCount);
+  //   };
+  // }, []);
 
   // stop the page behind from scrolling while the mobile menu is open
   useEffect(() => {
@@ -280,7 +277,7 @@ const Navbar = ({
           {user && <span className={style.loginDot} aria-hidden="true" />}
         </Link>
         
-        <Link
+        {/* <Link
           href="/cart"
           className={style.cartLink}
           aria-label={`Health package cart, ${cartCount} ${
@@ -294,7 +291,7 @@ const Navbar = ({
               {cartCount > 99 ? '99+' : cartCount}
             </span>
           )}
-        </Link>
+        </Link> */}
 
         <div className={style.social}>
           {socials.map(({ icon: Icon, href }) => (

@@ -16,7 +16,7 @@ $grad: linear-gradient(135deg, #0b612d 0%, #1a9a5b 65%, #95c11f 100%);
     align-items: start;
     min-height: 70vh;
     padding: 48px 16px 72px;
-    background: radial-gradient(ellipse at 10% 0%, rgba(26, 154, 91, 0.1), transparent 34rem), #f6f9f6;
+    background: radial-gradient(ellipse at 10% 0%, rgba(26, 154, 91, 0.12), transparent 34rem), radial-gradient(ellipse at 95% 100%, rgba(195, 149, 61, 0.1), transparent 30rem), #f6f9f6;
     color: $ink;
     @media (max-width: 600px) {
         padding: 14px 10px 40px;
@@ -32,8 +32,8 @@ $grad: linear-gradient(135deg, #0b612d 0%, #1a9a5b 65%, #95c11f 100%);
 
 .shell {
     display: grid;
-    grid-template-columns: 0.9fr 1.1fr;
-    width: min(960px, 100%);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    width: min(1080px, 100%);
     overflow: hidden;
     border: 1px solid $line;
     border-radius: 24px;
@@ -50,11 +50,20 @@ $grad: linear-gradient(135deg, #0b612d 0%, #1a9a5b 65%, #95c11f 100%);
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 14px;
-    padding: 44px 36px;
+    gap: 10px;
+    padding: 34px 34px;
     overflow: hidden;
     background: $grad;
     color: #fff;
+    isolation: isolate;
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M20 14h4v6h6v4h-6v6h-4v-6h-6v-4h6z' fill='white' fill-opacity='.08'/%3E%3C/svg%3E");
+        pointer-events: none;
+    }
     &::after {
         content: '';
         position: absolute;
@@ -67,14 +76,14 @@ $grad: linear-gradient(135deg, #0b612d 0%, #1a9a5b 65%, #95c11f 100%);
     }
     h2 {
         margin: 0;
-        font-size: 28px;
+        font-size: 26px;
         line-height: 1.2;
         font-weight: 800;
     }
     p {
         margin: 0;
-        font-size: 14.5px;
-        line-height: 1.6;
+        font-size: 14px;
+        line-height: 1.5;
         opacity: 0.92;
     }
     @media (max-width: 860px) {
@@ -101,10 +110,58 @@ $grad: linear-gradient(135deg, #0b612d 0%, #1a9a5b 65%, #95c11f 100%);
     font-weight: 700;
 }
 
+.asideIcon {
+    display: grid;
+    place-items: center;
+    align-self: flex-start;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.16);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    font-size: 20px;
+    animation: auraPulse 2.8s ease-out infinite;
+    @media (max-width: 860px) {
+        display: none;
+    }
+}
+
+@keyframes auraPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(217, 242, 107, 0.45);
+    }
+    70%,
+    100% {
+        box-shadow: 0 0 0 16px rgba(217, 242, 107, 0);
+    }
+}
+
+.asideEcg {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    height: 64px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='70' viewBox='0 0 400 70' fill='none'%3E%3Cpath d='M0 40h110l12-22 16 44 14-40 10 18h238' stroke='white' stroke-opacity='.22' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-x bottom / 400px 64px;
+    pointer-events: none;
+    @media (max-width: 600px) {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .asideIcon {
+        animation: none;
+    }
+}
+
 .asideList {
     display: grid;
-    gap: 10px;
-    margin: 8px 0 0;
+    gap: 8px;
+    margin: 4px 0 0;
     padding: 0;
     list-style: none;
     font-size: 13.5px;
@@ -124,9 +181,64 @@ $grad: linear-gradient(135deg, #0b612d 0%, #1a9a5b 65%, #95c11f 100%);
 }
 
 .main {
-    padding: 40px 38px 34px;
+    position: relative;
+    padding: 34px 44px 26px;
+    background: radial-gradient(ellipse at 100% 0%, rgba(26, 154, 91, 0.09), transparent 18rem), #fff;
+    @media (max-width: 1100px) {
+        padding: 30px 34px 24px;
+    }
     @media (max-width: 600px) {
-        padding: 22px 16px 24px;
+        padding: 18px 14px 18px;
+    }
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 8px;
+    color: $gold;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    &::before,
+    &::after {
+        content: '';
+        width: 22px;
+        height: 2px;
+        border-radius: 2px;
+        background: $gold;
+    }
+    @media (max-width: 600px) {
+        font-size: 11px;
+        &::before,
+        &::after {
+            width: 16px;
+        }
+    }
+}
+
+.secureNote {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 20px 0 0;
+    padding-top: 16px;
+    border-top: 1px dashed $line;
+    color: $muted;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: center;
+    svg {
+        flex: none;
+        color: $g2;
+    }
+    @media (max-width: 600px) {
+        margin-top: 16px;
+        padding-top: 12px;
+        font-size: 12px;
     }
 }
 
@@ -212,6 +324,10 @@ $grad: linear-gradient(135deg, #0b612d 0%, #1a9a5b 65%, #95c11f 100%);
     color: $g2;
     font-size: 15px;
     pointer-events: none;
+}
+
+.inputWrap:focus-within .inputIcon {
+    color: $g;
 }
 
 .eye {
@@ -375,6 +491,107 @@ $grad: linear-gradient(135deg, #0b612d 0%, #1a9a5b 65%, #95c11f 100%);
     b {
         font-size: 16px;
         letter-spacing: 3px;
+    }
+}
+
+.successBox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid #bfe3cc;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f0faf4 0%, #e6f6ec 100%);
+    color: $g;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    animation: successIn 0.4s ease both;
+    svg {
+        flex: none;
+        margin-top: 2px;
+        color: $g2;
+        font-size: 17px;
+    }
+    @media (max-width: 600px) {
+        padding: 11px 12px;
+        font-size: 13px;
+    }
+}
+
+@keyframes successIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.infoBox {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border: 1px solid #ecd9a8;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #fffaf0 0%, #fff4dc 100%);
+    color: #6b4f10;
+    animation: successIn 0.4s ease both;
+    >svg {
+        color: $gold;
+        font-size: 22px;
+    }
+    >div {
+        strong {
+            display: block;
+            margin-bottom: 2px;
+            color: #5a410a;
+            font-size: 14px;
+            font-weight: 800;
+        }
+        span {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+    }
+    @media (max-width: 600px) {
+        grid-template-columns: auto minmax(0, 1fr);
+        .infoLink {
+            grid-column: 1 / -1;
+            width: 100%;
+        }
+    }
+}
+
+.infoLink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 10px;
+    background: $g;
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.25s ease, background 0.25s ease;
+    &:hover {
+        background: #094f25;
+        transform: translateY(-1px);
+    }
+    &:focus-visible {
+        outline: 2px solid $gold;
+        outline-offset: 2px;
     }
 }
 
@@ -1765,4 +1982,686 @@ $grad: linear-gradient(135deg, #0b612d 0%, #1a9a5b 65%, #95c11f 100%);
     }
 }
 
-// ================== END: src/components/Auth/auth.module.scss ==================
+
+/* ================= Dashboard: compact mobile ================= */
+
+.dLong {
+    @media (max-width: 480px) {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .dWrap {
+        gap: 10px;
+    }
+    /* ---------- hero ---------- */
+    .dHero {
+        gap: 10px;
+        padding: 14px 12px;
+        border-radius: 16px;
+        &::before {
+            display: none;
+        }
+    }
+    .dHeroTop {
+        gap: 12px;
+    }
+    .dAvatar {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+    }
+    .dWho {
+        small {
+            font-size: 12px;
+        }
+        h1 {
+            font-size: 18px;
+        }
+    }
+    .dChips {
+        gap: 5px 6px;
+        margin-top: 6px;
+        li {
+            padding: 4px 9px;
+            font-size: 12px;
+        }
+    }
+    .dCard {
+        gap: 10px;
+        padding: 9px 10px;
+        border-radius: 14px;
+    }
+    .dCardIcon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        font-size: 17px;
+    }
+    .dCardText {
+        strong {
+            font-size: 13.5px;
+        }
+        span {
+            margin-top: 1px;
+            font-size: 12px;
+        }
+    }
+    .dCardDays {
+        padding: 4px 10px;
+        b {
+            font-size: 17px;
+        }
+    }
+    .dHeroActions {
+        gap: 8px;
+    }
+    .dGhost {
+        flex: 1;
+        min-height: 38px;
+        padding: 0 12px;
+        border-radius: 10px;
+        font-size: 13px;
+    }
+    /* ---------- stats ---------- */
+    .dStats {
+        gap: 8px;
+    }
+    .dStat {
+        flex-direction: row;
+        align-items: center;
+        gap: 9px;
+        padding: 10px;
+        border-radius: 14px;
+        small {
+            font-size: 10.5px;
+            line-height: 1.25;
+            letter-spacing: 0.03em;
+        }
+        strong {
+            margin-top: 1px;
+            font-size: 15px;
+        }
+    }
+    .dStatIcon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        font-size: 14px;
+    }
+    /* ---------- tabs + section head ---------- */
+    .dTabs {
+        padding: 3px;
+        border-radius: 12px;
+        button {
+            min-height: 40px;
+            border-radius: 9px;
+            font-size: 14px;
+        }
+    }
+    .sectionHead {
+        gap: 8px;
+        h2 {
+            font-size: 16.5px;
+        }
+        .btnSmall {
+            min-height: 38px;
+            padding: 0 14px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+    }
+    .dNote {
+        margin: 2px 0 0;
+        font-size: 12px;
+    }
+    /* ---------- purchase cards ---------- */
+    .dOrders {
+        gap: 10px;
+        margin-top: 10px;
+    }
+    .dOrder {
+        padding: 11px 10px 11px 14px;
+        border-radius: 16px;
+    }
+    .dOrderTop {
+        gap: 10px;
+        margin-bottom: 4px;
+    }
+    .dOrderIcon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        font-size: 14px;
+    }
+    .dOrderMeta {
+        strong {
+            font-size: 14px;
+        }
+        span {
+            font-size: 12px;
+            line-height: 1.4;
+        }
+    }
+    .chip {
+        padding: 4px 9px;
+        font-size: 11px;
+    }
+    .orderItems li {
+        padding: 6px 0;
+        font-size: 13px;
+    }
+    .itemName {
+        gap: 8px;
+    }
+    .itemIcon {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        font-size: 11.5px;
+    }
+    .dPatient {
+        gap: 5px;
+        margin-top: 6px;
+        li {
+            padding: 4px 9px;
+            font-size: 12px;
+        }
+    }
+    .dToggle {
+        min-height: 38px;
+        margin-top: 8px;
+        padding: 0 10px;
+        border-radius: 10px;
+        font-size: 13px;
+    }
+    .dInfo {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+        margin-top: 8px;
+        div {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 10px;
+            border-radius: 10px;
+        }
+        dt {
+            flex: none;
+            font-size: 11px;
+        }
+        dd {
+            margin: 0;
+            font-size: 13.5px;
+            text-align: right;
+        }
+        .dInfoWide {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+            dd {
+                text-align: left;
+            }
+        }
+    }
+    .orderFoot {
+        gap: 6px;
+        margin-top: 8px;
+        padding-top: 8px;
+        font-size: 12px;
+        strong {
+            font-size: 15px;
+        }
+    }
+    .dMeter {
+        height: 5px;
+    }
+    .dActions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 8px;
+    }
+    .dDownload,
+    .dEdit {
+        gap: 6px;
+        min-height: 40px;
+        padding: 0 8px;
+        border-radius: 10px;
+        font-size: 12.5px;
+    }
+    /* ---------- profile tab ---------- */
+    .dPanel {
+        padding: 14px 12px;
+        border-radius: 16px;
+        h2 {
+            font-size: 16.5px;
+        }
+        .hint {
+            margin-bottom: 10px;
+        }
+        .form {
+            gap: 10px;
+        }
+        .field {
+            gap: 4px;
+            label {
+                font-size: 13px;
+            }
+        }
+        .inputWrap input {
+            height: 46px;
+        }
+        .btn {
+            min-height: 46px;
+        }
+    }
+    .avatarBox {
+        gap: 10px;
+        margin-bottom: 12px;
+        padding: 10px;
+        border-radius: 14px;
+    }
+    .avatarPreview {
+        width: 68px;
+        height: 68px;
+        font-size: 26px;
+    }
+    .avatarBtns {
+        margin-top: 2px;
+    }
+    .avatarUpload,
+    .avatarRemove {
+        min-height: 36px;
+        padding: 0 14px;
+        font-size: 12.5px;
+    }
+    .dDanger {
+        margin-top: 12px;
+        padding: 10px 12px;
+    }
+}
+
+
+/* ================= Dashboard popups: compact mobile ================= */
+
+@media (max-width: 600px) {
+    .dSheet {
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+        border-radius: 18px 18px 0 0;
+        &::before {
+            content: '';
+            display: block;
+            width: 36px;
+            height: 4px;
+            margin: 0 auto 10px;
+            border-radius: 999px;
+            background: rgba($g, 0.22);
+        }
+        .close {
+            top: 12px;
+            right: 10px;
+            width: 34px;
+            height: 34px;
+        }
+        .gateHead {
+            margin: 0 42px 10px 0;
+            h3 {
+                margin: 0;
+                font-size: 18px;
+                line-height: 1.25;
+            }
+            p {
+                font-size: 12.5px;
+            }
+        }
+        .form {
+            gap: 10px;
+        }
+        .field {
+            gap: 4px;
+            label {
+                font-size: 13px;
+            }
+            small {
+                font-size: 12px;
+            }
+        }
+        .inputWrap input,
+        .field select,
+        .field input[type='number'],
+        .field input[type='date'] {
+            height: 46px;
+            border-radius: 11px;
+        }
+        .field textarea {
+            height: 68px;
+            min-height: 0;
+            padding: 10px 12px;
+            border-radius: 11px;
+        }
+        .twoCol {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            @media (max-width: 340px) {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+        .errorBox {
+            padding: 9px 12px;
+            font-size: 13px;
+        }
+        .form>.btn {
+            position: sticky;
+            bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+            z-index: 2;
+            min-height: 46px;
+            font-size: 15px;
+            box-shadow: 0 0 0 8px #eef9f2, 0 8px 18px rgba(26, 154, 91, 0.3);
+        }
+        .confirmBody {
+            gap: 10px;
+        }
+        .confirmIcon {
+            width: 46px;
+            height: 46px;
+            font-size: 20px;
+        }
+        .confirmBtns {
+            gap: 8px;
+            .btnGhost,
+            .btnDanger {
+                min-height: 44px;
+            }
+        }
+    }
+}
+
+
+/* ================= Auth cards: compact spacing ================= */
+
+.main {
+    .eyebrow {
+        margin-bottom: 6px;
+    }
+    .title {
+        margin-bottom: 2px;
+    }
+    .sub {
+        margin-bottom: 16px;
+        line-height: 1.45;
+    }
+    .form {
+        gap: 12px;
+    }
+    .field {
+        gap: 5px;
+    }
+    .inputWrap input {
+        height: 46px;
+    }
+    .eye {
+        width: 36px;
+        height: 36px;
+    }
+    .otpInput {
+        height: 52px;
+    }
+    .seg button {
+        min-height: 40px;
+    }
+    .rowEnd {
+        margin-top: -4px;
+    }
+    .btn,
+    .btnGhost {
+        min-height: 48px;
+    }
+    .divider {
+        margin: 14px 0 10px;
+    }
+    .switchLine {
+        margin-top: 12px;
+    }
+    .successBox {
+        margin-bottom: 12px;
+    }
+    .secureNote {
+        margin-top: 14px;
+        padding-top: 12px;
+    }
+    @media (max-width: 600px) {
+        .sub {
+            margin-bottom: 12px;
+        }
+        .form {
+            gap: 10px;
+        }
+        .field {
+            gap: 4px;
+        }
+        .inputWrap input {
+            height: 44px;
+        }
+        .otpInput {
+            height: 48px;
+            font-size: 22px;
+        }
+        .btn,
+        .btnGhost {
+            min-height: 46px;
+        }
+        .divider {
+            margin: 12px 0 8px;
+        }
+        .switchLine {
+            margin-top: 10px;
+        }
+        .secureNote {
+            margin-top: 12px;
+            padding-top: 10px;
+        }
+    }
+}
+
+
+/* ================= Forgot password: step indicator ================= */
+
+.steps {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+    li {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: $muted;
+        font-size: 12.5px;
+        font-weight: 700;
+        &:not(:last-child)::after {
+            content: '';
+            width: 22px;
+            height: 2px;
+            margin-left: 1px;
+            border-radius: 2px;
+            background: $line;
+        }
+        b {
+            display: grid;
+            place-items: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #eef3ef;
+            font-size: 12px;
+            font-weight: 800;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+    }
+}
+
+.stepOn {
+    color: $g;
+    b {
+        background: $grad;
+        color: #fff;
+        box-shadow: 0 4px 10px rgba(26, 154, 91, 0.3);
+    }
+}
+
+.stepDone {
+    color: $g2;
+    b {
+        background: rgba($g2, 0.16);
+        color: $g2;
+    }
+    &:not(:last-child)::after {
+        background: $g2;
+    }
+}
+
+
+/* ================= Dashboard v4: tight spacing ================= */
+
+
+/* page: header -> hero and last card -> footer gap */
+
+.dPage {
+    padding: 28px 16px 44px;
+    @media (max-width: 600px) {
+        padding: 10px 10px 28px;
+    }
+}
+
+.dNote {
+    margin: 2px 0 0;
+}
+
+
+/* ---------- tablet + desktop ---------- */
+
+@media (min-width: 601px) {
+    .dWrap {
+        gap: 14px;
+    }
+    /* hero */
+    .dHero {
+        gap: 12px;
+        padding: 18px 22px;
+    }
+    .dAvatar {
+        width: 62px;
+        height: 62px;
+        font-size: 26px;
+    }
+    .dCard {
+        padding: 10px 14px;
+    }
+    .dCardIcon {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+    /* stats */
+    .dStat {
+        gap: 12px;
+        padding: 12px 14px;
+    }
+    .dStatIcon {
+        width: 40px;
+        height: 40px;
+        font-size: 17px;
+    }
+    /* tabs */
+    .dTabs button {
+        min-height: 42px;
+    }
+    /* purchase cards */
+    .dOrders {
+        gap: 12px;
+        margin-top: 12px;
+    }
+    .dOrder {
+        padding: 14px 16px 14px 20px;
+    }
+    .dOrderTop {
+        gap: 10px;
+        margin-bottom: 4px;
+    }
+    .dOrderIcon {
+        width: 36px;
+        height: 36px;
+        font-size: 15px;
+    }
+    .orderItems li {
+        padding: 7px 0;
+    }
+    .dPatient {
+        margin-top: 8px;
+    }
+    .dToggle {
+        min-height: 40px;
+        margin-top: 10px;
+    }
+    .dInfo {
+        gap: 8px;
+        margin-top: 10px;
+    }
+    .orderFoot {
+        gap: 6px;
+        margin-top: 10px;
+        padding-top: 10px;
+    }
+    .dActions {
+        gap: 8px;
+        margin-top: 10px;
+    }
+    .dDownload,
+    .dEdit {
+        min-height: 42px;
+    }
+}
+
+
+/* hero: Edit profile / Logout move up to the right of the name (saves a whole row) */
+
+@media (min-width: 761px) {
+    .dHero {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px 20px;
+    }
+    .dHeroTop {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    .dHeroActions {
+        grid-column: 2;
+        grid-row: 1;
+        flex-wrap: nowrap;
+    }
+    .dCard {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+}
+
+
+/* 2-column cards: no more stretched cards / empty gap, tighter inner gap */
+
+@media (min-width: 701px) {
+    .dOrdersMulti {
+        align-items: start;
+        .dOrder {
+            gap: 8px;
+        }
+    }
+}
+
+
+/* ================= END Dashboard v4 ================= */ // ================== END: src/components/Auth/auth.module.scss ==================

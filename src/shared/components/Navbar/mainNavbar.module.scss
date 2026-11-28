@@ -370,12 +370,23 @@ $nav-lime: #8db51f;
     justify-content: center;
     font-size: 1.6rem;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-    transition: transform 300ms, box-shadow 300ms, background 300ms, color 300ms;
-    &:hover {
+    transition: transform 300ms ease, box-shadow 300ms ease, background-color 300ms ease, color 300ms ease;
+    -webkit-tap-highlight-color: transparent;
+    &:hover,
+    &:focus-visible {
         transform: translateY(-3px);
-        background: $nav-green;
+        background: $color-secondary-goldenrod;
         color: #fff;
-        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 6px 14px rgba($color-secondary-goldenrod, 0.45);
+    }
+    &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+    }
+    &:active {
+        transform: scale(0.94);
+        background: $color-secondary-goldenrod;
+        color: #fff;
     }
 }
 
@@ -402,7 +413,7 @@ $nav-lime: #8db51f;
 }
 
 .loginLink {
-    margin-right: 0;
+    margin-right: 5rem; // keeps the icon clear of the social block (mobile is reset below)
 }
 
 .navRight .loginLink {
@@ -521,9 +532,12 @@ $nav-lime: #8db51f;
     color: #fff;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.35);
+    transition: background-color 250ms ease, border-color 250ms ease, transform 200ms ease;
+    &:hover,
     &:active {
-        background: #fff;
-        color: $nav-green;
+        background: $color-secondary-goldenrod;
+        border-color: $color-secondary-goldenrod;
+        color: #fff;
         transform: scale(0.94);
     }
 }
@@ -547,12 +561,26 @@ $nav-lime: #8db51f;
         font-size: 1.7rem;
         font-weight: 600;
         letter-spacing: 0.02em;
+        color: $color-secondary-goldenrod;
+        -webkit-tap-highlight-color: transparent;
+        transition: color 250ms ease, padding-left 250ms ease;
         &::after {
             display: none;
         }
         &:hover,
+        &:active,
+        &:focus-visible,
         &.active {
-            color: $color-secondary-goldenrod;
+            color: #fff;
+        }
+        &:hover,
+        &:active {
+            padding-left: 0.8rem;
+        }
+        &:focus-visible {
+            outline: 2px solid $color-secondary-goldenrod;
+            outline-offset: -2px;
+            border-radius: 6px;
         }
         svg {
             font-size: 1.2rem;
@@ -566,12 +594,23 @@ $nav-lime: #8db51f;
         font-size: 1.55rem;
         font-weight: 500;
         text-align: left;
-        color: rgba(255, 255, 255, 0.88);
+        color: $color-secondary-goldenrod;
+        -webkit-tap-highlight-color: transparent;
+        transition: color 250ms ease, padding-left 250ms ease;
         &:hover,
+        &:active,
+        &:focus-visible,
         &.active {
             background: transparent;
-            color: $color-secondary-goldenrod;
+            color: #fff;
             font-weight: 600;
         }
+        &:hover,
+        &:active {
+            padding-left: 1.6rem;
+        }
+    }
+    .dropdown {
+        border-left-color: rgba($color-secondary-goldenrod, 0.7);
     }
 }
