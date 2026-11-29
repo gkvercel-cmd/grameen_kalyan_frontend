@@ -35,6 +35,7 @@ import { useAuth } from '@/shared/context/AuthContext';
 import { useSetting } from '@/shared/context/SettingContext';
 import {
   IPurchase,
+  loginUser,
   recordPurchase,
   updateSessionUser,
 } from '@/shared/utils/authService';
@@ -105,6 +106,13 @@ const BookingModal = ({
   const { user, logout } = useAuth();
   const setting = useSetting();
   const [showLogin, setShowLogin] = useState(false);
+  // email that already has an account -> inline login panel under the Email field
+  const [existingEmail, setExistingEmail] = useState('');
+  const [checkingEmail, setCheckingEmail] = useState(false);
+  const [loginPw, setLoginPw] = useState('');
+  const [loginPwShow, setLoginPwShow] = useState(false);
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [loginErr, setLoginErr] = useState('');
   const [showPw, setShowPw] = useState(false);
   // which package's test list is open (null = all hidden)
   const [openPkg, setOpenPkg] = useState<string | null>(null);
@@ -150,14 +158,27 @@ const BookingModal = ({
   const isCustom = items.some((pkg) => pkg.id === CUSTOM_PACKAGE_ID);
   const customDoctor =
     items.find((pkg) => pkg.id === CUSTOM_PACKAGE_ID)?.doctor || null;
-  // Health Card Yes / No question: Customize Package only
-  const needsCardChoice = isCustom && !hasValidCard && cardChoice !== 'member';
+  // Health Card Yes / No question: Customize Package only, and ONLY for an
+  // existing member whose card expired ('expired').
+  // New customer ('no') and Get Card ('yes') already decided in the popup -> hidden.
+  const needsCardChoice =
+    isCustom &&
+    !hasValidCard &&
+    cardChoice !== 'member' &&
+    cardChoice !== 'yes' &&
+    cardChoice !== 'no';
   const { cardFee: CARD_FEE } = useCharges();
+  // card taken: "Get Card" in the popup, or Yes answered on this page
+  const takesCard =
+    isCustom &&
+    !hasValidCard &&
+    (cardChoice === 'yes' || (needsCardChoice && wantCard === true));
   // existing packages: always discount rate + normal card fee (as before)
-  // custom package: card Yes (or active card) = discount rate, card No = regular rate
-  const hasDiscount = !isCustom || !needsCardChoice || wantCard === true;
+  // custom package: active card / card taken = discount rate, otherwise regular rate
+  const hasDiscount =
+    !isCustom || hasValidCard || cardChoice === 'member' || takesCard;
   const cardFee = isCustom
-    ? needsCardChoice && wantCard
+    ? takesCard
       ? CARD_FEE
       : 0
     : hasValidCard
@@ -206,6 +227,47 @@ const BookingModal = ({
     setValue('email', user.email);
   }, [user, setValue]);
 
+  // Email field: when the user leaves it, check if this email already has an account
+  const checkEmailOnBlur = async (raw: string) => {
+    const email = raw.trim().toLowerCase();
+    if (user || !EMAIL_REGEX.test(email) || email === existingEmail) return;
+
+    setCheckingEmail(true);
+    const exists = await checkEmailExists(email);
+    setCheckingEmail(false);
+
+    // ignore the answer if the user already changed the email meanwhile
+    if ((getValues('email') || '').trim().toLowerCase() !== email) return;
+
+    if (exists) {
+      setExistingEmail(email);
+      setLoginPw('');
+      setLoginErr('');
+    } else if (exists === false) {
+      setExistingEmail('');
+    }
+  };
+
+  // login with the existing password (no nested <form>, so the booking form is not submitted)
+  const loginExisting = async () => {
+    if (!loginPw) {
+      setLoginErr('Enter your password.');
+      return;
+    }
+    setLoginBusy(true);
+    setLoginErr('');
+    const res = await loginUser(existingEmail, loginPw);
+    setLoginBusy(false);
+    if (!res.ok) {
+      setLoginErr(res.message);
+      return;
+    }
+    setLoginPw('');
+    setExistingEmail('');
+    setShowLogin(false);
+    setApiError('');
+  };
+
   const scrollToCenter = () =>
     document
       .getElementById('hpCenter')
@@ -239,9 +301,14 @@ const BookingModal = ({
 
     // guest whose email already has an account -> login first
     if (!user && (await checkEmailExists(email))) {
-      setShowLogin(true);
-      setApiError(
-        'This email already has an account. Please login above to continue.'
+      setExistingEmail(email);
+      setLoginErr('');
+      window.setTimeout(
+        () =>
+          document
+            .getElementById('hpExisting')
+            ?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+        60
       );
       return;
     }
@@ -660,6 +727,11 @@ const BookingModal = ({
                     <FaIdCard />
                   </span>
                   <div>
+                    {cardChoice === 'expired' && (
+                      <span className={style.cardChoiceTag}>
+                        Previous card expired
+                      </span>
+                    )}
                     <strong id="hpCardTitle">Do you want a Health Card?</strong>
                     <p>
                       Take the card ({formatBDT(CARD_FEE)}, {CARD_VALIDITY_MONTHS}{' '}
@@ -700,7 +772,7 @@ const BookingModal = ({
                   </small>
                 )}
               </div>
-            ) : (
+            ) : hasValidCard || cardChoice === 'member' ? (
               <p className={`${style.cardNote} ${style.summaryNote}`}>
                 <FaCheckCircle aria-hidden="true" />
                 <span>
@@ -708,7 +780,7 @@ const BookingModal = ({
                   fee.
                 </span>
               </p>
-            ))}
+            ) : null)}
 
             {!isCustom && hasValidCard && (
               <p className={`${style.cardNote} ${style.summaryNote}`}>
@@ -853,8 +925,22 @@ const BookingModal = ({
                         value: EMAIL_REGEX,
                         message: 'Please provide a valid email address',
                       },
+                      onChange: (e) => {
+                        if (
+                          existingEmail &&
+                          e.target.value.trim().toLowerCase() !== existingEmail
+                        ) {
+                          setExistingEmail('');
+                        }
+                      },
+                      onBlur: (e) => checkEmailOnBlur(e.target.value),
                     })}
                   />
+                  {checkingEmail && (
+                    <span className={style.emailChecking} role="status">
+                      Checking email...
+                    </span>
+                  )}
                   {errors.email && <small>{errors.email.message}</small>}
                 </div>
 
@@ -892,7 +978,80 @@ const BookingModal = ({
                 )}
               </div>
 
-              {!user && (
+              {!user && existingEmail && (
+                <div id="hpExisting" className={style.existingBox} role="alert">
+                  <div className={style.existingHead}>
+                    <span className={style.existingIcon} aria-hidden="true">
+                      <FaUserCheck />
+                    </span>
+                    <div>
+                      <strong>Account found for this email</strong>
+                      <p>
+                        <b>{existingEmail}</b> already has an account. Please
+                        login with your existing password to continue.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className={style.existingRow}>
+                    <div className={style.existingPw}>
+                      <input
+                        type={loginPwShow ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        placeholder="Enter your existing password"
+                        aria-label="Existing password"
+                        value={loginPw}
+                        onChange={(e) => {
+                          setLoginPw(e.target.value);
+                          setLoginErr('');
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            loginExisting();
+                          }
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setLoginPwShow((v) => !v)}
+                        aria-label={loginPwShow ? 'Hide password' : 'Show password'}
+                      >
+                        {loginPwShow ? <FaEyeSlash /> : <FaEye />}
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      className={style.existingBtn}
+                      onClick={loginExisting}
+                      disabled={loginBusy}
+                    >
+                      <FaSignInAlt aria-hidden="true" />
+                      {loginBusy ? 'Checking...' : 'Login'}
+                    </button>
+                  </div>
+
+                  {loginErr && (
+                    <small className={style.existingErr}>{loginErr}</small>
+                  )}
+
+                  <div className={style.existingLinks}>
+                    <Link href="/forgot-password">Forgot password?</Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExistingEmail('');
+                        setValue('email', '');
+                        document.getElementById('hpEmail')?.focus();
+                      }}
+                    >
+                      Use a different email
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {!user && !existingEmail && (
                 <p className={style.emailHint}>
                   <FaEnvelope aria-hidden="true" />
                   Your password creates your account so you can login and see

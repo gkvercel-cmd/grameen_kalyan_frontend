@@ -43,7 +43,9 @@ type MemberStep = 'email' | 'checking' | 'active' | 'expired';
 
 const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
   // regular = new customer, no card | card = new customer takes card | member = existing member
-  const [plan, setPlan] = useState<Plan>('regular');
+  // logged in: no customer-type choice (card active = member, no card = must take the card)
+  const { user } = useAuth();
+  const [plan, setPlan] = useState<Plan>(user ? 'member' : 'regular');
   const [selected, setSelected] = useState<string[]>([]);
   const [query, setQuery] = useState('');
   const [askDoctor, setAskDoctor] = useState(false);
@@ -54,8 +56,9 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
   const [loadError, setLoadError] = useState(false);
 
   // existing member verification
-  const { user } = useAuth();
-  const [step, setStep] = useState<MemberStep>('email');
+  const [step, setStep] = useState<MemberStep>(
+    user ? (user.hasValidCard ? 'active' : 'expired') : 'email'
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
@@ -70,8 +73,10 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
   const doctorNow = doctorStatus === 1 ? doctorAmount : 0;
   const mode: CustomerMode = plan === 'member' ? 'member' : 'regular';
   const memberReady = plan === 'member' && step === 'active';
-  // tests are shown only for new customers or a verified member
-  const showTests = plan !== 'member' || memberReady;
+  // existing member whose card expired: can still pick tests, decides the card on Confirm page
+  const memberExpired = plan === 'member' && step === 'expired';
+  // tests are shown for new customers, a verified member, or an expired member
+  const showTests = plan !== 'member' || memberReady || memberExpired;
   // card taker OR verified member = discount rate, otherwise regular rate
   const isDiscount = plan === 'card' || memberReady;
   // card fee is added once, only when a new customer takes the card
@@ -81,11 +86,17 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
     plan === 'member'
       ? memberReady
         ? 'Your Micro Health insurance Card is active. Discount rate on every test, no card fee.'
+        : memberExpired
+        ? 'Your previous Health Card has expired. Regular rate is shown. You can choose a new card on the next step to get the discount rate.'
         : 'Sign in with your email and password to see your member discount rate.'
       : plan === 'card'
-      ? `On time micro health insurance card ${formatBDT(
-          cardFee
-        )} is added once to your total (valid ${CARD_VALIDITY_MONTHS} months).`
+      ? user
+        ? `Your Health Card is not active. A one-time card fee of ${formatBDT(
+            cardFee
+          )} is added once to give you the discount rate (valid ${CARD_VALIDITY_MONTHS} months).`
+        : `On time micro health insurance card ${formatBDT(
+            cardFee
+          )} is added once to your total (valid ${CARD_VALIDITY_MONTHS} months).`
       : 'No micro health insurance card. Regular rate applies and the package is valid for 1 month.';
 
   const plans: { id: Plan; icon: React.ReactNode; title: string; sub: string }[] =
@@ -173,6 +184,17 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plan, user, step]);
 
+  // login / logout while the popup is open -> keep the options in sync
+  useEffect(() => {
+    if (user) {
+      setPlan('member');
+      setStep(user.hasValidCard ? 'active' : 'expired');
+    } else {
+      setPlan('regular');
+      setStep('email');
+    }
+  }, [user]);
+
   // existing member: email + password sign in -> then check the Health Card
   const signIn = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -202,8 +224,18 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
   // send the package to the booking page
   const finishBooking = (withDoctor: boolean) => {
     if (!showTests || !chosen.length) return;
+    // Get Card + doctor consultation "No" -> card is not taken:
+    // regular rate, no Health Card Registration fee on the Confirm page
+    const skipCard = plan === 'card' && doctorStatus === 2 && doctorAmount > 0 && !withDoctor;
+
     const cardChoice: CardChoice =
-      plan === 'member' ? 'member' : plan === 'card' ? 'yes' : 'no';
+      plan === 'member'
+        ? memberExpired
+          ? 'expired'
+          : 'member'
+        : plan === 'card' && !skipCard
+        ? 'yes'
+        : 'no';
 
     let doctor: IHealthPackage['doctor'];
     if (doctorStatus === 1 || (doctorStatus === 2 && withDoctor)) {
@@ -258,7 +290,34 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
               <h3 id="cp-title">Choose your tests</h3>
             </div>
 
-            {/* ---------- 3 options ---------- */}
+            {/* ---------- logged in: member strip ---------- */}
+            {user && (
+              <div className={style.cpMember}>
+                <span className={style.cpMemberIcon} aria-hidden="true">
+                  <FaUserCheck />
+                </span>
+                <span className={style.cpMemberText}>
+                  <strong>{user.name}</strong>
+                  <small>
+                    {user.hasValidCard
+                      ? 'Existing member · Discount rate'
+                      : plan === 'card'
+                      ? 'Health Card needed · Discount rate'
+                      : 'Card expired · Regular rate'}
+                  </small>
+                </span>
+                <span
+                  className={`${style.cpMemberBadge} ${
+                    user.hasValidCard ? '' : style.cpMemberBadgeOff
+                  }`}
+                >
+                  {user.hasValidCard ? 'Card active' : 'No card'}
+                </span>
+              </div>
+            )}
+
+            {/* ---------- guest: 3 options ---------- */}
+            {!user && (
             <div
               className={style.cpPlans}
               role="radiogroup"
@@ -285,6 +344,7 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
                 </button>
               ))}
             </div>
+            )}
 
             <p className={`${style.cardNote} ${style.cpNotice}`}>
               <FaIdCard aria-hidden="true" />
@@ -379,8 +439,9 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
                       <FaIdCard aria-hidden="true" /> No active Health Card found
                     </h4>
                     <p className={style.cpVerifyText}>
-                      Your previous card is not valid any more. Get a new Health
-                      Card to continue and enjoy the discount rate on every test.
+                      Your previous card is not valid any more. Pick your tests
+                      below and choose on the next step, or get a new Health Card
+                      now for the discount rate on every test.
                     </p>
                     <div className={style.cpChoices}>
                       <button
@@ -605,7 +666,11 @@ const CustomPackage = ({ onClose, onBook }: ICustomPackageProps) => {
                 <FaTimes aria-hidden="true" />
                 <span>
                   <b>No, continue without it</b>
-                  <small>No consultation fee</small>
+                  <small>
+                    {plan === 'card'
+                      ? 'No consultation fee · Health Card not added'
+                      : 'No consultation fee'}
+                  </small>
                 </span>
                 <FaArrowRight aria-hidden="true" />
               </button>
