@@ -2802,6 +2802,173 @@ $hp-gradient: linear-gradient(135deg, #0b612d 0%, #1a9a5b 65%, #95c11f 100%);
 }
 
 
+/* ---- Existing account found (inline login under Email) ---- */
+
+.emailChecking {
+    display: block;
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: #6b7c72;
+}
+
+.existingBox {
+    margin: 10px 0 4px;
+    padding: 14px;
+    border: 1.5px solid rgba($hp-gold, 0.5);
+    border-radius: 14px;
+    background: linear-gradient(135deg, #fffaf0, #fff);
+    box-shadow: 0 8px 22px rgba(15, 74, 44, 0.08);
+    scroll-margin-top: 110px;
+    animation: existingIn 0.25s ease;
+}
+
+@keyframes existingIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.existingHead {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+    strong {
+        display: block;
+        font-size: 14.5px;
+        color: #1b3024;
+    }
+    p {
+        margin: 2px 0 0;
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: #68786e;
+        word-break: break-word;
+        b {
+            color: #1b3024;
+        }
+    }
+}
+
+.existingIcon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: $hp-gradient;
+    color: #fff;
+    font-size: 16px;
+}
+
+.existingRow {
+    display: flex;
+    gap: 10px;
+    @media (max-width: 480px) {
+        flex-direction: column;
+    }
+}
+
+.existingPw {
+    position: relative;
+    flex: 1;
+    input {
+        width: 100%;
+        height: 46px;
+        padding: 0 46px 0 14px;
+        border: 1.5px solid #d6e3da;
+        border-radius: 12px;
+        background: #fff;
+        font: inherit;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        &:focus {
+            border-color: #1a9a5b;
+            box-shadow: 0 0 0 3px rgba(26, 154, 91, 0.16);
+        }
+        @media (max-width: 480px) {
+            font-size: 16px; // stops iOS zoom on focus
+        }
+    }
+    button {
+        position: absolute;
+        top: 50%;
+        right: 6px;
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border: 0;
+        background: transparent;
+        color: #6b7c72;
+        transform: translateY(-50%);
+        cursor: pointer;
+    }
+}
+
+.existingBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 12px;
+    background: $hp-gradient;
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    box-shadow: 0 8px 18px rgba(15, 74, 44, 0.2);
+    &:active {
+        transform: scale(0.98);
+    }
+    &:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+}
+
+.existingErr {
+    display: block;
+    margin-top: 8px;
+    color: #c0392b;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.existingLinks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: 12px;
+    a,
+    button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: #0b6b4f;
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+}
+
+
 /* ================= Form sections (Your Account / Patient Details) ================= */
 
 .formSection {
@@ -3875,4 +4042,50 @@ $hp-gradient: linear-gradient(135deg, #0b612d 0%, #1a9a5b 65%, #95c11f 100%);
 .cpMemberBadgeOff {
     background: #fdf1d9;
     color: #9a6a0a;
+}
+
+
+/* ---- Health Card Yes / No: premium polish ---- */
+
+.cardChoiceTag {
+    display: inline-block;
+    margin-bottom: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(192, 57, 43, 0.1);
+    color: #b03a2e;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.yesNo button {
+    position: relative;
+    min-height: 62px;
+    padding-right: 44px;
+    -webkit-tap-highlight-color: transparent;
+    &::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: 14px;
+        width: 18px;
+        height: 18px;
+        border: 2px solid #c3d3c8;
+        border-radius: 50%;
+        background: #fff;
+        transform: translateY(-50%);
+        transition: all 0.2s ease;
+    }
+    &[aria-pressed='true']::after {
+        border-color: #1a9a5b;
+        background: radial-gradient(circle, #fff 0 34%, #1a9a5b 38%);
+    }
+    &:active {
+        transform: scale(0.985);
+    }
+    @media (max-width: 420px) {
+        min-height: 56px;
+    }
 }

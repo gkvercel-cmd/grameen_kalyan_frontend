@@ -63,8 +63,9 @@ export type CustomerMode = 'member' | 'regular';
 // answer taken inside the Customize Package popup
 // member = existing member (discount rate, no card fee)
 // yes    = new user / expired card takes the Health Card (discount rate + card fee)
-// no     = new user / expired card, no card (regular rate, no card fee)
-export type CardChoice = 'member' | 'yes' | 'no';
+// no     = new customer, no card (regular rate, no card fee) -> question hidden
+// expired = existing member whose card expired -> Yes / No question shown on Confirm page
+export type CardChoice = 'member' | 'yes' | 'no' | 'expired';
 
 // the doctor consultation test (offered when Book Now is clicked)
 export const CUSTOM_CONSULT_KEY = 'health center doctor consultation (mbbs)';
