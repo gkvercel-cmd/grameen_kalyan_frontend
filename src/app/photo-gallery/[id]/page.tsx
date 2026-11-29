@@ -4,8 +4,9 @@ import Gallery from '@/components/PhotoGallery/Gallery/Gallery';
 import SubAlbum from '@/components/PhotoGallery/SubAlbum/SubAlbum';
 import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 
-const GalleryPage = async ({ params }: { params: { id: number } }) => {
-  const id = parseInt(params.id.toString());
+const GalleryPage = async ({ params }: { params: Promise<{ id: string }> }) => {
+  const { id: albumId } = await params;
+  const id = parseInt(albumId, 10);
 
   // 1) Check whether this album has child albums
   const photoAlbums = await useFetchLaravelData({ url: '/photo-albums' });

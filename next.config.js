@@ -1,11 +1,8 @@
 /** @type {import('next').NextConfig} */
+const LONG_CACHE = 'public, max-age=31536000, immutable';
+
 const nextConfig = {
     reactStrictMode: true,
-    optimizeFonts: true,
-    eslint: {
-        // এটি বিল্ডের সময় ESLint এরর ইগনোর করবে
-        ignoreDuringBuilds: true,
-    },
     distDir: 'build',
     compress: true,
     poweredByHeader: false,
@@ -13,7 +10,7 @@ const nextConfig = {
         formats: ['image/webp'],
         minimumCacheTTL: 2592000,
         deviceSizes: [640, 750, 828, 1080, 1200, 1920],
-        domains: ['admin.grameenkalyan.com', 'admin-grameenkalyan.stitbd.app', 'res.cloudinary.com'],
+        qualities: [70, 75, 90],
         remotePatterns: [
             { protocol: 'https', hostname: '**.grameenkalyan.com' },
             { protocol: 'https', hostname: 'grameenkalyan.com' },
@@ -21,9 +18,20 @@ const nextConfig = {
             { protocol: 'https', hostname: 'res.cloudinary.com' },
         ],
     },
-    // experimental: {
-    //   appDir: true,
-    // },
+    sassOptions: {
+        quietDeps: true,
+        silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'mixed-decls'],
+    },
+    async headers() {
+        return [
+            // fixes "Use efficient cache lifetimes" for files inside /public
+            { source: '/images/:path*', headers: [{ key: 'Cache-Control', value: LONG_CACHE }] },
+            {
+                source: '/:all*(svg|jpg|jpeg|png|webp|avif|ico|woff2)',
+                headers: [{ key: 'Cache-Control', value: LONG_CACHE }],
+            },
+        ];
+    },
 };
 
 module.exports = nextConfig;

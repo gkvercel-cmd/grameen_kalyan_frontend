@@ -58,10 +58,11 @@ interface IDonateResponse {
 export default async function DonateDetailPage({
     params,
 }: {
-    params: { id: string };
+    params: Promise<{ id: string }>;
 }) {
+    const { id: donateId } = await params;
     const res: IDonateResponse = await useFetchLaravelData({
-        url: `/donates/${params.id}`,
+        url: `/donates/${donateId}`,
     });
 
     if (!res?.success || !res?.data) {

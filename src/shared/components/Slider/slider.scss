@@ -1,45 +1,97 @@
 @import '../../../style/utils/base';
+// dots (replaces slick-theme.css: no icon font, no extra request)
+.slick-dots {
+    position: absolute;
+    bottom: -25px;
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    text-align: center;
+    li {
+        position: relative;
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        margin: 0 5px;
+        padding: 0;
+        cursor: pointer;
+        button {
+            display: block;
+            width: 20px;
+            height: 20px;
+            padding: 5px;
+            border: 0;
+            outline: none;
+            background: transparent;
+            color: transparent;
+            font-size: 0;
+            line-height: 0;
+            cursor: pointer;
+            &::before {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 0.6em;
+                height: 0.6em;
+                font-size: 6px;
+                border-radius: 50%;
+                background: currentColor;
+                color: #000;
+                opacity: 0.25;
+                transform: translate(-50%, -50%);
+            }
+            &:hover::before,
+            &:focus-visible::before {
+                opacity: 1;
+            }
+        }
+        &.slick-active button::before {
+            opacity: 0.75;
+        }
+    }
+}
 
 .sliderBox {
-  height: 100%;
-  position: relative;
-  // circle dot
-  .circleDot {
-    bottom: 30px;
-    li {
-      button {
-        &::before {
-          color: white;
-          font-size: 2rem;
+    height: 100%;
+    position: relative;
+    // circle dot
+    .circleDot {
+        bottom: 30px;
+        li {
+            button {
+                &::before {
+                    color: white;
+                    font-size: 2rem;
+                }
+            }
         }
-      }
     }
-  }
-
-  // flat dot
-  .flatDot {
-    li {
-      width: 6rem;
-      margin: 0;
-
-      button {
-        width: 100%;
-
-        &::before {
-          content: '';
-          height: 3px;
-          width: 100%;
-          border-radius: 1rem;
-          background-color: white;
+    // flat dot
+    .flatDot {
+        li {
+            width: 6rem;
+            margin: 0;
+            button {
+                width: 100%;
+                &::before {
+                    content: '';
+                    height: 3px;
+                    width: 100%;
+                    border-radius: 1rem;
+                    background-color: white;
+                }
+            }
         }
-      }
     }
-  }
 }
+
 .slick-prev:before {
-  display: none !important;
+    display: none !important;
 }
 
 .slick-next:before {
-  display: none !important;
+    display: none !important;
 }

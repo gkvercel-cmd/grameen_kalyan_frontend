@@ -39,13 +39,17 @@ const OpeningPopup = ({
 }: {
   initialPromotions?: Promotion[];
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+  // on "/" the popup is part of the server HTML, so the image starts loading immediately
+  const openOnServer = pathname === '/' && initialPromotions.length > 0;
+  const [isOpen, setIsOpen] = useState(openOnServer);
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [promotions, setPromotions] = useState<Promotion[]>([]);
+  const [promotions, setPromotions] = useState<Promotion[]>(
+    openOnServer ? initialPromotions : NO_PROMOTIONS
+  );
   const hasMultiplePromotions = promotions.length > 1;
   const touchStartX = useRef<number | null>(null);
-  const pathname = usePathname();
   const dialogRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -145,21 +149,7 @@ const OpeningPopup = ({
     return () => window.clearInterval(interval);
   }, [isOpen, isPaused, hasMultiplePromotions, promotions.length]);
 
-  if (!isOpen || promotions.length === 0) {
-    // browser starts downloading the first popup image while the page is still loading
-    const first = initialPromotions[0];
-    if (pathname === '/' && first) {
-      return (
-        <link
-          rel="preload"
-          as="image"
-          imageSrcSet={popupSrcSet(first.image)}
-          imageSizes={POPUP_SIZES}
-        />
-      );
-    }
-    return null;
-  }
+  if (!isOpen || promotions.length === 0) return null;
 
   const closePopup = () => {
     window.sessionStorage.setItem(dismissalStorageKey, 'true');
@@ -273,6 +263,7 @@ const OpeningPopup = ({
             sizes={POPUP_SIZES}
             alt={`Featured health promotion ${activeSlide + 1} of ${promotions.length}`}
             draggable={false}
+            fetchPriority="high"
             decoding="async"
             onError={(event) => {
               const el = event.currentTarget;

@@ -4,8 +4,9 @@ import { HeroSection, DetailSection } from '@/components/MedicalCare';
 import { IMedicalCare } from '@/shared/types/medicalCare';
 import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 
-const MedicalCare = async ({ params }: { params: { medicalCare: number } }) => {
-  const id = parseInt(params.medicalCare.toString());
+const MedicalCare = async ({ params }: { params: Promise<{ medicalCare: string }> }) => {
+  const { medicalCare: medicalCareId } = await params;
+  const id = parseInt(medicalCareId, 10);
 
   const services = await useFetchLaravelData({ url: '/disease-specific-medicare' });
 

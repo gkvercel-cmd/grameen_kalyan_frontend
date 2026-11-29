@@ -7,7 +7,6 @@
     overflow-y: auto;
     padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     background: rgba(15, 20, 32, 0.4);
-    animation: fadeIn 180ms ease-out;
 }
 
 .dialog {
@@ -181,7 +180,7 @@
 
 @keyframes liftIn {
     from {
-        opacity: 0;
+        opacity: 1;
         transform: translateY(10px) scale(0.985);
     }
     to {
@@ -192,7 +191,7 @@
 
 @keyframes slideFade {
     from {
-        opacity: 0;
+        opacity: 1;
         transform: scale(1.015);
     }
     to {
@@ -252,4 +251,9 @@
     .dot {
         transition-duration: 0.01ms !important;
     }
+}
+
+// popup was already closed in this session -> never flash it
+:global(html[data-popup-dismissed]) .backdrop {
+    display: none;
 }

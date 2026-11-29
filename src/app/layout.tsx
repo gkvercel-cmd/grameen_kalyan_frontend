@@ -69,7 +69,15 @@ export default async function RootLayout({
   const logoImage = navbarData?.navbar_logo;
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('opening-popup-dismissed'))document.documentElement.setAttribute('data-popup-dismissed','')}catch(e){}",
+          }}
+        />
+      </head>
       <body suppressHydrationWarning={true}>
         <SettingProvider value={setting}>
           <AuthProvider>

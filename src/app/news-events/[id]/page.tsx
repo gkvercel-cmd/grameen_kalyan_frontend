@@ -21,10 +21,11 @@ interface INewsEventResponse {
 export default async function NewsEventDetailPage({
     params,
 }: {
-    params: { id: string };
+    params: Promise<{ id: string }>;
 }) {
+    const { id } = await params;
     const res: INewsEventResponse = await useFetchLaravelData({
-        url: `/news-events/${params.id}`,
+        url: `/news-events/${id}`,
     });
 
     if (!res?.success || !res?.data) {

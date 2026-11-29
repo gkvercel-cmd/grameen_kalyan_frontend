@@ -6,10 +6,11 @@ import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 const SubAlbumGalleryPage = async ({
   params,
 }: {
-  params: { id: number; subId: number };
+  params: Promise<{ id: string; subId: string }>;
 }) => {
-  const id = parseInt(params.id.toString());
-  const subId = parseInt(params.subId.toString());
+  const { id: albumId, subId: subAlbumId } = await params;
+  const id = parseInt(albumId, 10);
+  const subId = parseInt(subAlbumId, 10);
 
   const galleryPhotos = await useFetchLaravelData({
     url: `/photo-galleries?category_id=${id}&sub_album_id=${subId}`,

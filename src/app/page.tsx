@@ -106,6 +106,7 @@ const Home = async () => {
 
   return (
     <>
+      <h1 className="srOnly">Grameen Kalyan: transforming healthcare in Bangladesh</h1>
       <HeroSection badgeImage={badgeImage} sliderImages={heroSliderImages} />
       <NewsEventSection initialItems={newsEventsRes?.data} />
       <VideoSection initialVideos={videosRes?.data} />

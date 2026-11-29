@@ -5,8 +5,9 @@ import { RecentPost, WorkTogether } from '@/shared/components';
 import { IStories } from '@/shared/types/stories';
 import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 
-const Story = async ({ params }: { params: { story: number } }) => {
-  const id = parseInt(params.story.toString());
+const Story = async ({ params }: { params: Promise<{ story: string }> }) => {
+  const { story: storyId } = await params;
+  const id = parseInt(storyId, 10);
 
   const story = await useFetchLaravelData({ url: `/stories?category_id=${id}` });
   const stories = await useFetchLaravelData({ url: '/stories' });

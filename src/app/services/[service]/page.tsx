@@ -9,8 +9,9 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 export const fetchCache = 'force-no-store';
 
-const ServiceDetails = async ({ params }: { params: { service: number } }) => {
-  const decodeParams = parseInt(params.service.toString());
+const ServiceDetails = async ({ params }: { params: Promise<{ service: string }> }) => {
+  const { service: serviceId } = await params;
+  const decodeParams = parseInt(serviceId, 10);
 
   const service = await useFetchLaravelData({
     url: `/service-contents/details?id=${decodeParams}`,

@@ -12,9 +12,10 @@ import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 const ServiceDetails = async ({
   params,
 }: {
-  params: { healthcareService: number };
+  params: Promise<{ healthcareService: string }>;
 }) => {
-  const id = parseInt(params.healthcareService.toString());
+  const { healthcareService: healthcareServiceId } = await params;
+  const id = parseInt(healthcareServiceId, 10);
 
   const services = await useFetchLaravelData({ url: '/healthcare-services' });
 

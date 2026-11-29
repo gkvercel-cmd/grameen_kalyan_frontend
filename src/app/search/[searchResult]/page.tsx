@@ -8,8 +8,8 @@ import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 const heroImage =
   'https://res.cloudinary.com/dboyf6lad/image/upload/v1690783090/joinus-bg_rst7hy.webp';
 
-const Search = async ({ params }: { params: { searchResult: string } }) => {
-  const keyword = params.searchResult;
+const Search = async ({ params }: { params: Promise<{ searchResult: string }> }) => {
+  const { searchResult: keyword } = await params;
 
   const searchResult = await useFetch({
     url: `/search-results?search=${keyword}`,

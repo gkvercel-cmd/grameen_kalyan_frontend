@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 
 import Album from '@/components/PhotoGallery/Album/Album';

@@ -10,9 +10,10 @@ import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 const StoryDetails = async ({
   params,
 }: {
-  params: { storyDetails: number };
+  params: Promise<{ story: string; storyDetails: string }>;
 }) => {
-  const id = parseInt(params.storyDetails.toString(), 10);
+  const { storyDetails: storyDetailsId } = await params;
+  const id = parseInt(storyDetailsId, 10);
 
   // independent requests -> fetch in parallel
   const [story, stories, homePageContentData] = await Promise.all([

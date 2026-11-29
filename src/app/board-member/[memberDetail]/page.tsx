@@ -7,9 +7,10 @@ import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 const BoardMemberDetails = async ({
   params,
 }: {
-  params: { memberDetail: number };
+  params: Promise<{ memberDetail: string }>;
 }) => {
-  const id = parseInt(params.memberDetail.toString());
+  const { memberDetail: memberId } = await params;
+  const id = parseInt(memberId, 10);
   const boardMember = await useFetchLaravelData({ url: '/members' });
   const detailData = boardMember?.data?.find(
     (data: IBoardMember) => data.id === id
