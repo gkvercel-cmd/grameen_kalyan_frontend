@@ -5,6 +5,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import Link from 'next/link';
+import Image from 'next/image';
+import { createPortal } from 'react-dom';
 import {
   FaArrowLeft,
   FaCheck,
@@ -21,6 +23,8 @@ import {
   FaEye,
   FaEyeSlash,
   FaChevronDown,
+  FaDownload,
+  FaFileInvoice,
 } from 'react-icons/fa';
 
 import { IHealthPackage, formatBDT } from '@/data/healthPackages';
@@ -50,6 +54,7 @@ import {
 import LoginForm from '@/components/Auth/LoginForm';
 import HealthCenterField from './HealthCenterField';
 import type { IInvoiceData } from './invoicePdf';
+import logoImg from '@/assets/images/logo.png';
 import style from './healthPackages.module.scss';
 
 interface IBookingInputs {
@@ -103,6 +108,7 @@ const BookingModal = ({
   const [invoice, setInvoice] = useState<IInvoiceData | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const { user, logout } = useAuth();
   const setting = useSetting();
   const [showLogin, setShowLogin] = useState(false);
@@ -210,6 +216,21 @@ const BookingModal = ({
       window.clearTimeout(timer);
     };
   }, [asPage]);
+
+  // invoice preview: close on Esc + lock page scroll while it is open
+  useEffect(() => {
+    if (!showPreview) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowPreview(false);
+    };
+    document.addEventListener('keydown', onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [showPreview]);
 
   // logged-in user: auto fill Your Name / Phone / Email
   useEffect(() => {
@@ -438,6 +459,16 @@ const BookingModal = ({
     }
   };
 
+  // invoice preview footer (same details as the PDF)
+  const companyName = setting.company_name || 'Grameen Kalyan';
+  const hotlines = [
+    setting.contact_number_one,
+    setting.contact_number_two,
+    setting.contact_number_three,
+  ]
+    .filter(Boolean)
+    .join('  |  ');
+
   return (
     <motion.div
       className={asPage ? style.pageRoot : style.modalOverlay}
@@ -450,7 +481,7 @@ const BookingModal = ({
       <motion.div
         className={
           asPage
-            ? `${style.pageSheet} ${!done ? style.pageSheetWide : ''}`
+            ? `${style.pageSheet} ${style.pageSheetWide}`
             : style.modalSheet
         }
         role="dialog"
@@ -480,127 +511,397 @@ const BookingModal = ({
 
         {done && invoice ? (
           <div className={style.success}>
-            <span className={style.successIcon}>
-              <FaCheck />
-            </span>
-            <h3>Booking Request Sent</h3>
-            <p>
-              Thank you! Our team will contact you shortly to confirm your
-              health package. Your invoice is ready to download.
-            </p>
-
-            <div className={style.invoiceCard}>
-              <div className={style.invoiceTop}>
-                <strong>INVOICE</strong>
-                <span>{invoice.number}</span>
-              </div>
-              <div className={style.invoiceBody}>
-                <div className={style.invoiceRow}>
-                  <span>Date</span>
-                  <b>{invoice.issuedAt}</b>
-                </div>
-                <div className={style.invoiceRow}>
-                  <span>Booked By</span>
-                  <b>{invoice.customer.name}</b>
-                </div>
-                <div className={style.invoiceRow}>
-                  <span>Patient Name</span>
-                  <b>{invoice.customer.patientName}</b>
-                </div>
-                <div className={style.invoiceRow}>
-                  <span>Gender / Age / Blood</span>
-                  <b>
-                    {invoice.customer.gender} · {invoice.customer.age} yrs
-                    {invoice.customer.bloodGroup
-                      ? ` · ${invoice.customer.bloodGroup}`
-                      : ''}
-                  </b>
-                </div>
-                <div className={style.invoiceRow}>
-                  <span>Social Business Health Center</span>
-                  <b>{invoice.center.name}</b>
-                </div>
-                <div className={style.invoicePackages}>
-                  <span>
-                    {invoice.items.length === 1
-                      ? 'Package'
-                      : `Packages (${invoice.items.length})`}
-                  </span>
-                  <ul>
-                    {invoice.items.map((item) => (
-                      <li key={item.name}>
-                        <b>{item.name}</b>
-                        <em>{formatBDT(item.price)}</em>
-                      </li>
-                    ))}
-                    {invoice.cardFee > 0 && (
-                      <li>
-                        <b>Health Card Registration (one-time)</b>
-                        <em>{formatBDT(invoice.cardFee)}</em>
-                      </li>
-                    )}
-                  </ul>
-                </div>
-                <div className={`${style.invoiceRow} ${style.invoiceTotal}`}>
-                  <span>Total Amount</span>
-                  <b>{formatBDT(invoice.total)}</b>
-                </div>
-              </div>
-            </div>
-
-
-            {purchaseInfo && (
-              <div className={style.validityBox}>
-                <FaIdCard aria-hidden="true" />
-                <span>
-                  {purchaseInfo.hasCard
-                    ? `Your Health Card is valid for ${CARD_VALIDITY_MONTHS} months, until ${fmtDate(purchaseInfo.validUntil)}.`
-                    : `Your package is valid for 1 month, until ${fmtDate(purchaseInfo.validUntil)}.`}
-                </span>
-              </div>
-            )}
-
-            {newAccount && (
-              <div className={style.accountBox}>
-                <FaCheckCircle aria-hidden="true" />
-                <span>
-                  We created your account using your email. To open your user
-                  panel, go to{' '}
-                  <Link href="/forgot-password">Forgot Password</Link>, enter
-                  your email, verify the OTP sent to it and login.
-                </span>
-              </div>
-            )}
-
-            {downloadError && (
-              <p className={style.apiError} role="alert">
-                Could not create the PDF. Please try again.
+            <div className={style.successMain}>
+              <span className={style.successIcon}>
+                <FaCheck />
+              </span>
+              <span className={style.successTag}>Request received</span>
+              <h3 id="hp-modal-title">Booking Request Sent</h3>
+              <p className={style.successLead}>
+                Thank you! Our team will contact you shortly to confirm your
+                health package. Preview or download your invoice below.
               </p>
-            )}
 
-            <div className={style.successActions}>
-              <button
-                type="button"
-                className={`${style.btn} ${style.btnPrimary}`}
-                onClick={handleDownload}
-                disabled={downloading}
-              >
-                <FaFilePdf />
-                {downloading ? 'Preparing PDF...' : 'Download Invoice (PDF)'}
-              </button>
-              {user ? (
-                <Link href="/dashboard" className={`${style.btn} ${style.btnGhost}`}>
-                  My Dashboard
-                </Link>
-              ) : (
-                <Link
-                  href="/forgot-password"
-                  className={`${style.btn} ${style.btnGhost}`}
-                >
-                  Login to see my purchases
-                </Link>
+              <ol className={style.successSteps}>
+                <li>
+                  <span>
+                    <b>Confirmation call</b>
+                    <small>Our team will contact you shortly.</small>
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Carry your invoice</b>
+                    <small>Show it at {invoice.center.name}.</small>
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Take your tests</b>
+                    <small>Visit the health center and get your checkup.</small>
+                  </span>
+                </li>
+              </ol>
+
+              {purchaseInfo && (
+                <div className={style.validityBox}>
+                  <FaIdCard aria-hidden="true" />
+                  <span>
+                    {purchaseInfo.hasCard
+                      ? `Your Health Card is valid for ${CARD_VALIDITY_MONTHS} months, until ${fmtDate(purchaseInfo.validUntil)}.`
+                      : `Your package is valid for 1 month, until ${fmtDate(purchaseInfo.validUntil)}.`}
+                  </span>
+                </div>
               )}
+
+              {newAccount && (
+                <div className={style.accountBox}>
+                  <FaCheckCircle aria-hidden="true" />
+                  <span>
+                    We created your account using your email. To open your user
+                    panel, go to{' '}
+                    <Link href="/forgot-password">Forgot Password</Link>, enter
+                    your email, verify the OTP sent to it and login.
+                  </span>
+                </div>
+              )}
+
+              {downloadError && !showPreview && (
+                <p className={style.apiError} role="alert">
+                  Could not create the PDF. Please try again.
+                </p>
+              )}
+
+              <div className={style.successActions}>
+                <button
+                  type="button"
+                  className={`${style.btn} ${style.btnGhost}`}
+                  onClick={() => setShowPreview(true)}
+                >
+                  <FaEye aria-hidden="true" />
+                  Preview Invoice
+                </button>
+                <button
+                  type="button"
+                  className={`${style.btn} ${style.btnPrimary}`}
+                  onClick={handleDownload}
+                  disabled={downloading}
+                >
+                  <FaFilePdf aria-hidden="true" />
+                  {downloading ? 'Preparing PDF...' : 'Download Invoice (PDF)'}
+                </button>
+                {user ? (
+                  <Link
+                    href="/dashboard"
+                    className={`${style.btn} ${style.btnGhost} ${style.successLink}`}
+                  >
+                    My Dashboard
+                  </Link>
+                ) : (
+                  <Link
+                    href="/forgot-password"
+                    className={`${style.btn} ${style.btnGhost} ${style.successLink}`}
+                  >
+                    Login to see my purchases
+                  </Link>
+                )}
+              </div>
             </div>
+
+            <div className={style.successSide}>
+              <div className={style.invoiceCard}>
+                <div className={style.invoiceTop}>
+                  <strong>INVOICE</strong>
+                  <span>{invoice.number}</span>
+                </div>
+                <div className={style.invoiceBody}>
+                  <div className={style.invoiceRow}>
+                    <span>Date</span>
+                    <b>{invoice.issuedAt}</b>
+                  </div>
+                  <div className={style.invoiceRow}>
+                    <span>Booked By</span>
+                    <b>{invoice.customer.name}</b>
+                  </div>
+                  <div className={style.invoiceRow}>
+                    <span>Patient Name</span>
+                    <b>{invoice.customer.patientName}</b>
+                  </div>
+                  <div className={style.invoiceRow}>
+                    <span>Gender / Age / Blood</span>
+                    <b>
+                      {invoice.customer.gender} · {invoice.customer.age} yrs
+                      {invoice.customer.bloodGroup
+                        ? ` · ${invoice.customer.bloodGroup}`
+                        : ''}
+                    </b>
+                  </div>
+                  <div className={style.invoiceRow}>
+                    <span>Social Business Health Center</span>
+                    <b>{invoice.center.name}</b>
+                  </div>
+                  <div className={style.invoicePackages}>
+                    <span>
+                      {invoice.items.length === 1
+                        ? 'Package'
+                        : `Packages (${invoice.items.length})`}
+                    </span>
+                    <ul>
+                      {invoice.items.map((item) => (
+                        <li key={item.name}>
+                          <b>{item.name}</b>
+                          <em>{formatBDT(item.price)}</em>
+                        </li>
+                      ))}
+                      {invoice.cardFee > 0 && (
+                        <li>
+                          <b>Health Card Registration (one-time)</b>
+                          <em>{formatBDT(invoice.cardFee)}</em>
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+                  <div className={`${style.invoiceRow} ${style.invoiceTotal}`}>
+                    <span>Total Amount</span>
+                    <b>{formatBDT(invoice.total)}</b>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {showPreview &&
+              createPortal(
+                <div
+                  className={style.pvOverlay}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Invoice preview"
+                  onClick={() => setShowPreview(false)}
+                >
+                  <div
+                    className={style.pvSheet}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className={style.pvBar}>
+                      <div className={style.pvBarTitle}>
+                        <FaFileInvoice aria-hidden="true" />
+                        <div>
+                          <strong>Invoice Preview</strong>
+                          <small>{invoice.number}</small>
+                        </div>
+                      </div>
+                      <div className={style.pvBarActions}>
+                        <button
+                          type="button"
+                          className={`${style.btn} ${style.btnPrimary} ${style.pvDownload}`}
+                          onClick={handleDownload}
+                          disabled={downloading}
+                        >
+                          <FaDownload aria-hidden="true" />
+                          <span>
+                            {downloading ? 'Preparing...' : 'Download PDF'}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          className={style.pvClose}
+                          onClick={() => setShowPreview(false)}
+                          aria-label="Close preview"
+                        >
+                          <FaTimes />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className={style.pvScroll}>
+                      <article className={style.pvPaper}>
+                        <header className={style.pvHead}>
+                          <div className={style.pvBrand}>
+                            <Image src={logoImg} alt={companyName} />
+                            <span>Healthcare Package Booking</span>
+                          </div>
+                          <div className={style.pvMeta}>
+                            <strong>INVOICE</strong>
+                            <span>No: {invoice.number}</span>
+                            <em>Date: {invoice.issuedAt}</em>
+                          </div>
+                        </header>
+
+                        <div className={style.pvBody}>
+                          <div className={style.pvParties}>
+                            <section className={style.pvBox}>
+                              <span className={style.pvLabel}>Patient</span>
+                              <strong>{invoice.customer.patientName}</strong>
+                              <p>
+                                Gender: {invoice.customer.gender} · Age:{' '}
+                                {invoice.customer.age} yrs
+                              </p>
+                              {invoice.customer.bloodGroup && (
+                                <p>Blood Group: {invoice.customer.bloodGroup}</p>
+                              )}
+                              <p>Booked by: {invoice.customer.name}</p>
+                              {invoice.customer.phone && (
+                                <p>Phone: {invoice.customer.phone}</p>
+                              )}
+                              {invoice.customer.email && (
+                                <p>Email: {invoice.customer.email}</p>
+                              )}
+                              {invoice.customer.preferredDate && (
+                                <p>
+                                  Preferred date: {invoice.customer.preferredDate}
+                                </p>
+                              )}
+                            </section>
+                            <section className={style.pvBox}>
+                              <span className={style.pvLabel}>Health Center</span>
+                              <strong>{invoice.center.name}</strong>
+                              {invoice.center.address && (
+                                <p>{invoice.center.address}</p>
+                              )}
+                              {invoice.center.contact && (
+                                <p>Contact: {invoice.center.contact}</p>
+                              )}
+                            </section>
+                          </div>
+
+                          <div className={style.pvItems}>
+                            <div className={style.pvItemsHead} aria-hidden="true">
+                              <span>#</span>
+                              <span>Package</span>
+                              <span>Tests</span>
+                              <span>Total Cost</span>
+                              <span>Amount</span>
+                            </div>
+                            {invoice.items.map((item, i) => (
+                              <div
+                                className={style.pvItem}
+                                key={`${item.name}-${i}`}
+                              >
+                                <span className={style.pvNum}>{i + 1}</span>
+                                <div className={style.pvItemName}>
+                                  <b>{item.name}</b>
+                                  {item.tests.length > 0 && (
+                                    <small>
+                                      Includes: {item.tests.join(', ')}
+                                    </small>
+                                  )}
+                                </div>
+                                <span
+                                  className={style.pvTests}
+                                  data-label="Tests"
+                                >
+                                  {item.testCount > 0 ? item.testCount : '-'}
+                                </span>
+                                <span
+                                  className={style.pvRate}
+                                  data-label="Total Cost"
+                                >
+                                  {item.rate > item.price ? (
+                                    <s>{formatBDT(item.rate)}</s>
+                                  ) : (
+                                    formatBDT(item.rate)
+                                  )}
+                                </span>
+                                <b className={style.pvAmount}>
+                                  {formatBDT(item.price)}
+                                </b>
+                              </div>
+                            ))}
+                            {invoice.cardFee > 0 && (
+                              <div className={style.pvItem}>
+                                <span className={style.pvNum}>
+                                  {invoice.items.length + 1}
+                                </span>
+                                <div className={style.pvItemName}>
+                                  <b>Health Card Registration (one-time)</b>
+                                  <small>
+                                    Valid for {CARD_VALIDITY_MONTHS} months
+                                  </small>
+                                </div>
+                                <span
+                                  className={`${style.pvTests} ${style.pvMute}`}
+                                >
+                                  -
+                                </span>
+                                <span
+                                  className={`${style.pvRate} ${style.pvMute}`}
+                                />
+                                <b className={style.pvAmount}>
+                                  {formatBDT(invoice.cardFee)}
+                                </b>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className={style.pvBottom}>
+                            <div className={style.pvNext}>
+                              <span className={style.pvLabel}>Next Step</span>
+                              <p>
+                                This invoice confirms your booking request. Our
+                                team will contact you shortly. Please carry this
+                                invoice to the selected Social business
+                                healthcare center.
+                              </p>
+                            </div>
+                            <div className={style.pvTotals}>
+                              {invoice.saved > 0 && (
+                                <>
+                                  <div>
+                                    <span>Total Cost</span>
+                                    <b>{formatBDT(invoice.totalRate)}</b>
+                                  </div>
+                                  <div className={style.pvSave}>
+                                    <span>You Save</span>
+                                    <b>{formatBDT(invoice.saved)}</b>
+                                  </div>
+                                </>
+                              )}
+                              <div className={style.pvGrand}>
+                                <span>Total Amount</span>
+                                <b>{formatBDT(invoice.total)}</b>
+                              </div>
+                            </div>
+                          </div>
+
+                          {invoice.customer.note && (
+                            <div className={style.pvNote}>
+                              <span className={style.pvLabel}>Note</span>
+                              <p>{invoice.customer.note}</p>
+                            </div>
+                          )}
+
+                          <p className={style.pvThanks}>
+                            Thank you for choosing {companyName}.
+                          </p>
+                        </div>
+
+                        <footer className={style.pvFoot}>
+                          {hotlines && <p>Hotline: {hotlines}</p>}
+                          {setting.email && (
+                            <p>
+                              Email: {setting.email} | Website:
+                              www.grameenkalyan.com
+                            </p>
+                          )}
+                          {setting.address && <p>{setting.address}</p>}
+                          <small>
+                            Computer-generated invoice, no signature required.
+                            Ref: {invoice.number} | Total:{' '}
+                            {formatBDT(invoice.total)}.
+                          </small>
+                        </footer>
+                      </article>
+
+                      {downloadError && (
+                        <p className={style.apiError} role="alert">
+                          Could not create the PDF. Please try again.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>,
+                document.body
+              )}
           </div>
         ) : (
           <div className={style.confirmGrid}>

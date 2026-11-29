@@ -24,6 +24,7 @@ const ConfirmPackage = () => {
   const [ready, setReady] = useState(false);
   const [items, setItems] = useState<IHealthPackage[]>([]);
   const [cardChoice, setCardChoice] = useState<CardChoice | undefined>(undefined);
+  const [booked, setBooked] = useState(false);
 
   useEffect(() => {
     const checkout = getCheckout();
@@ -69,10 +70,10 @@ const ConfirmPackage = () => {
         <li className={style.stepDone}>
           <span>1</span>Select
         </li>
-        <li className={style.stepOn}>
+        <li className={booked ? style.stepDone : style.stepOn}>
           <span>2</span>Confirm
         </li>
-        <li>
+        <li className={booked ? style.stepOn : undefined}>
           <span>3</span>Invoice
         </li>
       </ol>
@@ -83,6 +84,7 @@ const ConfirmPackage = () => {
         cardChoice={cardChoice}
         onClose={() => router.push('/health-packages')}
         onSuccess={(ids) => {
+          setBooked(true);
           clearCheckout();
           try {
             saveHealthPackageCart(
