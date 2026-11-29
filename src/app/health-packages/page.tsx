@@ -30,7 +30,7 @@ const HealthPackagesPage = async () => {
 
   return (
     <>
-      {/* <HeroSection
+      <HeroSection
         heroFor="healthcare"
         backgroundImage={content?.banner_image || heroImg.src}
         imagePosition="center 28%"
@@ -39,7 +39,7 @@ const HealthPackagesPage = async () => {
           content?.banner_subtitle ||
           'Affordable checkups for you and your family'
         }
-      /> */}
+      />
       <HealthPackagesProvider packages={packages} filters={filters}>
         <HealthPackages content={content} />
       </HealthPackagesProvider>
