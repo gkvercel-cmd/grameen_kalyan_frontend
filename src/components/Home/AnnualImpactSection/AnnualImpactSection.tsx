@@ -31,6 +31,7 @@ interface IAnnualImpactProps {
     serveData?: IStat[]; // annually_we_serve data (AnnuallyServe er data)
     data?: IStat[]; // baki stat gulo (AnnualReportSection er data)
     image?: string; // annually_serve image (homePageContentData theke)
+    text?: string;
 }
 
 const getIcon = (title: string = '') => {
@@ -59,6 +60,7 @@ interface ICountUpProps {
     delay?: number;
     suffix?: string;
     className?: string;
+
 }
 
 // Viewport e ashle 0 theke target porjonto count korbe (ekbar-i)
@@ -92,7 +94,7 @@ const CountUp = ({ value, duration = 2, delay = 0, suffix = '+', className }: IC
     );
 };
 
-const AnnualImpactSection = ({ serveData = [], data = [], image }: IAnnualImpactProps) => {
+const AnnualImpactSection = ({ serveData = [], data = [], image, text }: IAnnualImpactProps) => {
     const [annuallyServeData] = serveData;
 
     // image na thakle fallback, absolute URL hole sheta-i, relative hole backend base URL jog hobe
@@ -116,7 +118,7 @@ const AnnualImpactSection = ({ serveData = [], data = [], image }: IAnnualImpact
                     >
                         <CountUp value={annuallyServeData?.value ?? 0} duration={2.5} />
                     </motion.p>
-                    <p className={style.totalSub}>People Across the Country</p>
+                    <p className={style.totalSub}>{text || 'People Across the Country'}</p>
                 </div>
 
                 <ul className={style.list}>

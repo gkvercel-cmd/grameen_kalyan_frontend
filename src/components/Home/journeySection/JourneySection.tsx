@@ -72,7 +72,7 @@ const JourneySection = ({ about, serviceData }: IJourneySectionProps) => {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                 >
-                    Our Journey
+                    {about?.journeyTitle || 'Our Journey'}
                 </motion.span>
 
                 <motion.h2
@@ -99,17 +99,15 @@ const JourneySection = ({ about, serviceData }: IJourneySectionProps) => {
 
                 {/* Statement + button */}
                 <div className={style.bottom}>
-                    <motion.h3
+                    <motion.div
                         className={style.statement}
                         initial={{ opacity: 0, y: 40 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.5, delay: 0.2 }}
-                    >
-                        Millions of People at{' '}
-                        <span className={style.highlight}>Bottom of the Pyramid</span>{' '}
-                        are Served with Empathy and Care
-                    </motion.h3>
+                        dangerouslySetInnerHTML={{ __html: about?.statement || '' }}
+                    />
+
 
                     <motion.div
                         className={style.btnWrap}
@@ -178,7 +176,7 @@ const JourneySection = ({ about, serviceData }: IJourneySectionProps) => {
                     );
                 })}
             </div>
-        </section>
+        </section >
     );
 };
 

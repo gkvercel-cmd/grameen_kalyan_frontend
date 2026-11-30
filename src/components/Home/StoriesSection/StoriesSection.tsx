@@ -36,7 +36,7 @@ const META: { match: RegExp; icon: React.ElementType }[] = [
 const getMeta = (name = '') =>
   META.find((m) => m.match.test(name)) ?? { icon: Heart };
 
-const StoriesSection = ({ storyCategory }: IStoriesSectionProps) => {
+const StoriesSection = ({ storyCategory, content }: IStoriesSectionProps) => {
   const items: ICategory[] = storyCategory ?? [];
   const [activeIndex, setActiveIndex] = useState(0);
   const active = items[activeIndex];
@@ -72,7 +72,9 @@ const StoriesSection = ({ storyCategory }: IStoriesSectionProps) => {
         <div className={style.stage}>
           <div className={`${style.column} ${style.leftColumn}`}>
             <div className={style.intro}>
-              <p className={style.eyebrow}>Health Care | Community</p>
+              <p className={style.eyebrow}>
+                {content?.heading || 'Health Care | Community'}
+              </p>
               <h2 className={style.heading}>
                 <motion.span
                   style={{ position: 'relative' }}
@@ -82,7 +84,7 @@ const StoriesSection = ({ storyCategory }: IStoriesSectionProps) => {
                   transition={{ duration: 0.5 }}
                   className={style.small}
                 >
-                  Making Millions
+                  {content?.titleOne || 'Making Millions'}
                 </motion.span>
                 <motion.span
                   style={{ position: 'relative' }}
@@ -92,12 +94,12 @@ const StoriesSection = ({ storyCategory }: IStoriesSectionProps) => {
                   transition={{ duration: 0.5, delay: 0.1 }}
                   className={`${style.small} ${style.gold}`}
                 >
-                  Smile
+                  {content?.titleTwo || 'Smile'}
                 </motion.span>
               </h2>
               <p className={style.lead}>
-                Grameen Kalyan works for better health, stronger families and a
-                brighter future for all.
+                {content?.description ||
+                  'Grameen Kalyan works for better health, stronger families and a brighter future for all.'}
               </p>
             </div>
             <div className={style.pills}>

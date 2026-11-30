@@ -22,7 +22,17 @@ interface NewsEventItem {
     date_month: string;
     image: string | null;
 }
+interface INewsEventContent {
+    heading?: string;
+    title?: string;
+    description?: string;
+    buttonText?: string;
+}
 
+interface INewsEventSectionProps {
+    initialItems?: NewsEventItem[];
+    content?: INewsEventContent;
+}
 const ArrowIcon = () => (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
         <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -46,7 +56,7 @@ const getWantedSlides = () => {
     return 3;
 };
 
-const NewsEventSection = ({ initialItems }: { initialItems?: NewsEventItem[] }) => {
+const NewsEventSection = ({ initialItems, content }: INewsEventSectionProps) => {
     const hasInitial = Array.isArray(initialItems) && initialItems.length > 0;
     const [items, setItems] = useState<NewsEventItem[]>(
         hasInitial ? (initialItems as NewsEventItem[]) : []
@@ -157,16 +167,16 @@ const NewsEventSection = ({ initialItems }: { initialItems?: NewsEventItem[] }) 
         <section className={section}>
             <div className={wrapper}>
                 <div className={leftCol}>
-                    <span className={tag}>— NEWS & EVENTS</span>
-                    <h2 className={heading}>Our Major Activities</h2>
+                    <span className={tag}>— {content?.heading || 'NEWS & EVENTS'}</span>
+                    <h2 className={heading}>{content?.title || 'Our Major Activities'}</h2>
                     <p className={desc}>
-                        Stay informed about our latest activities, success stories and upcoming events.
+                        {content?.description ||
+                            'Stay informed about our latest activities, success stories and upcoming events.'}
                     </p>
                     <Link href="/news-events" className={viewAllBtn}>
-                        View All <ArrowIcon />
+                        {content?.buttonText || 'View All'} <ArrowIcon />
                     </Link>
                 </div>
-
                 <div className={sliderCol}>
                     {showNav && (
                         <div className={navBtns}>

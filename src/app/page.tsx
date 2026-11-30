@@ -35,6 +35,7 @@ const Home = async () => {
     serviceContent,
     newsEventsRes,
     videosRes,
+    principlesRes,
   ] = await Promise.all([
     useFetchLaravelData({ url: '/home-contents' }),
     useFetchLaravelData({ url: '/summary-report-settings/basic' }),
@@ -43,6 +44,7 @@ const Home = async () => {
     useFetchLaravelData({ url: '/service-contents/home' }),
     useFetchLaravelData({ url: '/news-events/slider?limit=10' }),
     useFetchLaravelData({ url: '/recommended-video-galleries' }),
+    useFetchLaravelData({ url: '/principles' }),
   ]);
   const homeNewPageContentData = homePageContentData;
 
@@ -50,10 +52,13 @@ const Home = async () => {
   const badgeImage = homePageContentData?.badge_image;
   const workTogetherImage = homePageContentData?.work_together_image;
   const annuallyServeImage = homePageContentData?.annually_serve;
+  const annualReportText = homePageContentData?.annual_report_text;
   const aboutSectionData = {
     title: homePageContentData?.intro_title,
     subTitleOne: homePageContentData?.intro_sub_title_one,
     subTitleTwo: homePageContentData?.intro_sub_title_two,
+    journeyTitle: homePageContentData?.journey_title,
+    statement: homePageContentData?.intro_sub_title_three,
   };
 
   // const boardMemberArray = [
@@ -103,13 +108,59 @@ const Home = async () => {
   );
 
   const microHealthData = homePageContentData?.mhi_banner_image;
+  const microHealthContent = {
+    title: homePageContentData?.micro_health_title,
+    subTitle: homePageContentData?.micro_health_sub_title,
+    subTitleOne: homePageContentData?.micro_sub_title_one,
+    subTitleTwo: homePageContentData?.micro_sub_title_two,
+    buttonText: homePageContentData?.micro_button_text,
+    featureOne: homePageContentData?.micro_feature_one,
+    featureTwo: homePageContentData?.micro_feature_two,
+    featureThree: homePageContentData?.micro_feature_three,
+    featureFour: homePageContentData?.micro_feature_four,
+  };
+  const sevenPrincipleContent = {
+    heading: homePageContentData?.seven_principles_heading,
+    title: homePageContentData?.seven_principles_title,
+    titleTwo: homePageContentData?.seven_principles_title_two,
+    description: homePageContentData?.seven_principles_description,
+  };
 
+  const storiesContent = {
+    heading: homePageContentData?.stories_heading,
+    titleOne: homePageContentData?.stories_title_one,
+    titleTwo: homePageContentData?.stories_title_two,
+    description: homePageContentData?.stories_description,
+  };
+
+  const workTogetherContent = {
+    title: homePageContentData?.work_together_title,
+    titleTwo: homePageContentData?.work_together_title_two,
+    description: homePageContentData?.work_together_description,
+  };
+
+  const newsEventsContent = {
+    heading: homePageContentData?.news_events_heading,
+    title: homePageContentData?.news_events_title,
+    description: homePageContentData?.news_events_description,
+    buttonText: homePageContentData?.news_events_button_text,
+  };
+
+  const videosContent = {
+    heading: homePageContentData?.videos_heading,
+    title: homePageContentData?.videos_title,
+    description: homePageContentData?.videos_description,
+    buttonText: homePageContentData?.videos_button_text,
+  };
   return (
     <>
       <h1 className="srOnly">Grameen Kalyan: transforming healthcare in Bangladesh</h1>
       <HeroSection badgeImage={badgeImage} sliderImages={heroSliderImages} />
-      <NewsEventSection initialItems={newsEventsRes?.data} />
-      <VideoSection initialVideos={videosRes?.data} />
+      <NewsEventSection
+        initialItems={newsEventsRes?.data}
+        content={newsEventsContent}
+      />
+      <VideoSection initialVideos={videosRes?.data} content={videosContent} />
       <JourneySection about={aboutSectionData} serviceData={serviceContent.data} />
 
 
@@ -121,13 +172,14 @@ const Home = async () => {
         serveData={annuallyWeServeData}
         data={annuallyReportData}
         image={annuallyServeImage}
+        text={annualReportText}
       />
       {/* <AnnuallyServe data={annuallyWeServeData} />
       <AnnualReportSection data={annuallyReportData} headingText="Annual" /> */}
-      <MicroHealthSection image={microHealthData} />
-      <SevenPrinciple />
-      <StoriesSection storyCategory={storyCategory.data} />
-      <WorkTogether image={workTogetherImage} />
+      <MicroHealthSection image={microHealthData} content={microHealthContent} />
+      <SevenPrinciple content={sevenPrincipleContent} principles={principlesRes?.data} />
+      <StoriesSection storyCategory={storyCategory.data} content={storiesContent} />
+      <WorkTogether image={workTogetherImage} content={workTogetherContent} />
     </>
   );
 };

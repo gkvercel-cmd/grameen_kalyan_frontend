@@ -12,55 +12,72 @@ const {
   microHealthSection,
   bgContainer,
   img,
-  content,
+  content: contentClass,
   title,
   subtitle,
   cta,
-  features,
+  features: featuresClass,
   featureItem,
   iconWrap,
 } = style;
 
-interface IMicroHealthSectionProps {
-  image: string;
+interface IMicroHealthContent {
+  title?: string;
+  subTitle?: string;
+  subTitleOne?: string;
+  subTitleTwo?: string;
+  buttonText?: string;
+  featureOne?: string;
+  featureTwo?: string;
+  featureThree?: string;
+  featureFour?: string;
 }
 
-const FEATURES = [
-  { label: 'Health security', Icon: FiShield },
-  { label: 'Better Healthcare', Icon: FiHeart },
-  { label: 'Community Wellbeing', Icon: FiUsers },
-  { label: 'Sustainable Future', Icon: FaLeaf },
-];
+interface IMicroHealthSectionProps {
+  image: string;
+  content?: IMicroHealthContent;
+}
 
-const MicroHealthSection = ({ image }: IMicroHealthSectionProps) => {
+const MicroHealthSection = ({ image, content }: IMicroHealthSectionProps) => {
+  // icon gulo fixed, shudhu label API theke ashbe
+  const features = [
+    { label: content?.featureOne || 'Health security', Icon: FiShield },
+    { label: content?.featureTwo || 'Better Healthcare', Icon: FiHeart },
+    { label: content?.featureThree || 'Community Wellbeing', Icon: FiUsers },
+    { label: content?.featureFour || 'Sustainable Future', Icon: FaLeaf },
+  ];
+
   return (
     <section className={microHealthSection}>
       <div className={bgContainer}>
         <Image
           className={img}
           src={IMAGE_BASE_URL + image} // production: IMAGE_BASE_URL + image
-          alt="Micro Health Insurance"
+          alt={content?.title || 'Micro Health Insurance'}
           width={1920}
           height={600}
           sizes="100vw"
         />
       </div>
 
-      <div className={content}>
-        <h2 className={title}>Micro Health Insurance</h2>
+      <div className={contentClass}>
+        <h2 className={title}>
+          {content?.title || 'Micro Health Insurance'}
+        </h2>
         <p className={subtitle}>
-          Affordable healthcare. Stronger communities.
+          {content?.subTitle || 'Affordable healthcare.'}{' '}
+          {content?.subTitleOne || 'Stronger communities.'}
           <br />
-          A sustainable future.
+          {content?.subTitleTwo || 'A sustainable future.'}
         </p>
         <Link href="/healthcare/4" className={cta}>
-          Learn More <FiArrowRight />
+          {content?.buttonText || 'Learn More'} <FiArrowRight />
         </Link>
       </div>
 
-      <div className={features}>
-        {FEATURES.map(({ label, Icon }) => (
-          <div key={label} className={featureItem}>
+      <div className={featuresClass}>
+        {features.map(({ label, Icon }, index) => (
+          <div key={index} className={featureItem}>
             <span className={iconWrap}>
               <Icon />
             </span>

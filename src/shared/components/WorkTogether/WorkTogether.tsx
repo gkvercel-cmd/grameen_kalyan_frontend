@@ -24,6 +24,13 @@ const {
 
 const BASE_URL = 'https://admin.grameenkalyan.com';
 
+const DEFAULT_TITLE = 'Let\u2019s Work';
+const DEFAULT_TITLE_TWO = 'Together';
+const DEFAULT_PARAGRAPHS = [
+  'Our promise is that everyone at the Bottom of the Pyramid will have equal access to standard healthcare. We welcome partnerships and collaboration to build a better future together.',
+  'Reach out to learn more about partnership and collaboration opportunities.',
+];
+
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 40 },
   whileInView: { opacity: 1, y: 0 },
@@ -37,59 +44,88 @@ const getImageSrc = (image?: string | null) => {
   return `${BASE_URL}${image.startsWith('/') ? '' : '/'}${image}`;
 };
 
-interface IWorkTogetherProps {
-  image?: string | null;
+// Description ke paragraph e bhag kore:
+// 1) newline thakle newline diye
+// 2) na thakle "." er pore space chhara capital letter ashle (jemon "together.Reach") shekhane
+const splitParagraphs = (text?: string | null): string[] => {
+  if (!text) return DEFAULT_PARAGRAPHS;
+
+  const byNewline = text
+    .split(/\r?\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (byNewline.length > 1) return byNewline;
+
+  const bySentenceJoin = text
+    .split(/(?<=[.!?])(?=[A-Z])/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  return bySentenceJoin.length ? bySentenceJoin : DEFAULT_PARAGRAPHS;
+};
+
+interface IWorkTogetherContent {
+  title?: string;
+  titleTwo?: string;
+  description?: string;
 }
 
-const WorkTogether = ({ image }: IWorkTogetherProps) => (
-  <section className={workTogether}>
-    <div className={shell}>
-      <motion.div {...fadeUp(0)} className={media}>
-        <Image
-          className={photo}
-          src={getImageSrc(image)}
-          alt="Our team and partners working together"
-          fill
-          sizes="(max-width: 1024px) 100vw, 68vw"
-        />
-        <span className={mediaTint} />
-      </motion.div>
+interface IWorkTogetherProps {
+  image?: string | null;
+  content?: IWorkTogetherContent;
+}
 
-      <motion.div {...fadeUp(0.15)} className={panel}>
-        <h3 className={heading}>
-          Let&rsquo;s Work <span className={highlight}>Together</span>
-        </h3>
+const WorkTogether = ({ image, content }: IWorkTogetherProps) => {
+  const paragraphs = splitParagraphs(content?.description);
 
-        <p className={parag}>
-          Our promise is that everyone at the Bottom of the Pyramid will have
-          equal access to standard healthcare. We welcome partnerships and
-          collaboration to build a better future together.
-        </p>
+  return (
+    <section className={workTogether}>
+      <div className={shell}>
+        <motion.div {...fadeUp(0)} className={media}>
+          <Image
+            className={photo}
+            src={getImageSrc(image)}
+            alt="Our team and partners working together"
+            fill
+            sizes="(max-width: 1024px) 100vw, 68vw"
+          />
+          <span className={mediaTint} />
+        </motion.div>
 
-        <p className={parag}>
-          Reach out to learn more about partnership and collaboration
-          opportunities.
-        </p>
+        <motion.div {...fadeUp(0.15)} className={panel}>
+          <h3 className={heading}>
+            {content?.title || DEFAULT_TITLE}{' '}
+            <span className={highlight}>
+              {content?.titleTwo || DEFAULT_TITLE_TWO}
+            </span>
+          </h3>
 
-        <div className={actions}>
-          <Link href="/join-us" className={button}>
-            Join Us
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </Link>
-        </div>
-      </motion.div>
-    </div>
-  </section>
-);
+          {paragraphs.map((text, index) => (
+            <p key={index} className={parag}>
+              {text}
+            </p>
+          ))}
+
+          <div className={actions}>
+            <Link href="/join-us" className={button}>
+              Join Us
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </Link>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
 
 export default WorkTogether;

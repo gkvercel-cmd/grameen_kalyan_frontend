@@ -18,6 +18,18 @@ interface Video {
   video_link: string;
 }
 
+interface IVideoContent {
+  heading?: string;
+  title?: string;
+  description?: string;
+  buttonText?: string;
+}
+
+interface IVideoSectionProps {
+  initialVideos?: Video[];
+  content?: IVideoContent;
+}
+
 const ArrowIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
     <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -76,7 +88,7 @@ const YouTubeFacade = ({ id, title }: { id: string; title: string }) => {
   );
 };
 
-const VideoSection = ({ initialVideos }: { initialVideos?: Video[] }) => {
+const VideoSection = ({ initialVideos, content }: IVideoSectionProps) => {
   const hasInitial = Array.isArray(initialVideos) && initialVideos.length > 0;
   const [videos, setVideos] = useState<Video[]>(
     hasInitial ? (initialVideos as Video[]) : []
@@ -183,14 +195,14 @@ const VideoSection = ({ initialVideos }: { initialVideos?: Video[] }) => {
 
       <div className={wrapper}>
         <div className={leftCol}>
-          <span className={tag}>— VIDEOS</span>
-          <h2 className={heading}>Our Stories</h2>
+          <span className={tag}>— {content?.heading || 'VIDEOS'}</span>
+          <h2 className={heading}>{content?.title || 'Our Stories'}</h2>
           <p className={desc}>
-            Watch how we are making a difference in people&apos;s lives through
-            healthcare.
+            {content?.description ||
+              "Watch how we are making a difference in people's lives through healthcare."}
           </p>
           <a href="/videos" className={viewAllBtn}>
-            View All Videos <ArrowIcon />
+            {content?.buttonText || 'View All Videos'} <ArrowIcon />
           </a>
         </div>
 
