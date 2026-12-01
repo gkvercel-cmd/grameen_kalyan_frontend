@@ -116,7 +116,7 @@ const JourneySection = ({ about, serviceData }: IJourneySectionProps) => {
                         viewport={{ once: true }}
                         transition={{ duration: 0.5, delay: 0.3 }}
                     >
-                        <Button text="read more" url="/services" />
+                        <Button text="read more" url="/services" srText="about our services" />
                     </motion.div>
                 </div>
             </div>

@@ -75,6 +75,7 @@ const ServiceCard = ({ reverse, serviceData }: IServiceSectionProps) => {
         <p className={parag}>{serviceData.short_description}</p>
         <Button
           text="Learn More"
+          srText={`about ${serviceData.title}`}
           url={
             serviceData.title === 'Healthcare'
               ? '/healthcare'

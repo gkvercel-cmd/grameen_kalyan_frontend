@@ -86,7 +86,7 @@ const ServiceSection = ({ serviceData }: IServiceSectionProps) => {
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            <Button text="read more" url="/services" />
+            <Button text="read more" url="/services" srText="about our services" />
           </motion.div>
         </div>
       </div>

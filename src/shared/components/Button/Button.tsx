@@ -7,13 +7,14 @@ import Link from 'next/link';
 
 const { btn, btnSecond } = style;
 
-const Button = ({ text, url, btnSecondary }: IbuttonProps) => {
+const Button = ({ text, url, btnSecondary, srText }: IbuttonProps) => {
   return (
     <Link
       className={btnSecondary ? `${btn} ${btnSecond}` : `${btn}`}
       href={url}
     >
       {text}
+      {srText && <span className="srOnly"> {srText}</span>}
     </Link>
   );
 };

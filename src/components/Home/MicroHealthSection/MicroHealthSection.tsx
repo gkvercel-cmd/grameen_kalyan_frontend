@@ -71,7 +71,9 @@ const MicroHealthSection = ({ image, content }: IMicroHealthSectionProps) => {
           {content?.subTitleTwo || 'A sustainable future.'}
         </p>
         <Link href="/healthcare/4" className={cta}>
-          {content?.buttonText || 'Learn More'} <FiArrowRight />
+          {content?.buttonText || 'Learn More'}
+          <span className="srOnly"> about {content?.title || 'Micro Health Insurance'}</span>{' '}
+          <FiArrowRight />
         </Link>
       </div>
 
