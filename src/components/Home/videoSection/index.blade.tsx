@@ -50,7 +50,15 @@ const getWantedSlides = () => {
 };
 
 // thumbnail first, real YouTube player loads only after the visitor taps play
-const YouTubeFacade = ({ id, title }: { id: string; title: string }) => {
+const YouTubeFacade = ({
+  id,
+  title,
+  tabIndex,
+}: {
+  id: string;
+  title: string;
+  tabIndex?: number;
+}) => {
   const [play, setPlay] = useState(false);
 
   if (play) {
@@ -67,6 +75,7 @@ const YouTubeFacade = ({ id, title }: { id: string; title: string }) => {
   return (
     <button
       type="button"
+      tabIndex={tabIndex}
       className={facade}
       onClick={() => setPlay(true)}
       aria-label={`Play ${title}`}
@@ -172,10 +181,18 @@ const VideoSection = ({ initialVideos, content }: IVideoSectionProps) => {
   const isPrevDisabled = currentSlide <= 0;
   const isNextDisabled = currentSlide >= maxSlideIndex;
 
-  const cards = videos.map((video) => (
+  const cards = videos.map((video, index) => (
     <div key={video.id} className={videoItem}>
       <div className={iframeBox}>
-        <YouTubeFacade id={getYouTubeId(video.video_link)} title={`Video ${video.id}`} />
+        <YouTubeFacade
+          id={getYouTubeId(video.video_link)}
+          title={`Video ${video.id}`}
+          tabIndex={
+            !mounted || isMobile || (index >= currentSlide && index < currentSlide + visibleSlides)
+              ? undefined
+              : -1
+          }
+        />
       </div>
     </div>
   ));

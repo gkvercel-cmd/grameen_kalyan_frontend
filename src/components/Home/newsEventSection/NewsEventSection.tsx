@@ -141,7 +141,15 @@ const NewsEventSection = ({ initialItems, content }: INewsEventSectionProps) => 
 
     const cards = items.map((item, index) => (
         <div key={item.id} className={card} data-tone={index % 2 === 0 ? 'green' : 'gold'}>
-            <Link href={`/news-events/${item.id}`} prefetch={false}>
+            <Link
+                href={`/news-events/${item.id}`}
+                prefetch={false}
+                tabIndex={
+                    !mounted || isMobile || (index >= currentSlide && index < currentSlide + visibleSlides)
+                        ? undefined
+                        : -1
+                }
+            >
                 <div className={imageBox}>
                     {item.image && (
                         <Image
