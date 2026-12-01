@@ -64,9 +64,15 @@ const NewsEventSection = ({ initialItems, content }: INewsEventSectionProps) => 
     const [currentSlide, setCurrentSlide] = useState(0);
     const [wantedSlides, setWantedSlides] = useState(3);
     const sliderRef = useRef<Slider>(null);
+    const colRef = useRef<HTMLDivElement>(null);
+    const [lockedHeight, setLockedHeight] = useState<number>();
 
     useEffect(() => {
+        const h = colRef.current?.offsetHeight;
+        if (h) setLockedHeight(h);
         setMounted(true);
+        const t = window.setTimeout(() => setLockedHeight(undefined), 1000);
+        return () => window.clearTimeout(t);
     }, []);
 
     useEffect(() => {

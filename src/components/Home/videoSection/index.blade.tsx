@@ -104,9 +104,15 @@ const VideoSection = ({ initialVideos, content }: IVideoSectionProps) => {
   const [wantedSlides, setWantedSlides] = useState(2);
   const [isMobile, setIsMobile] = useState(false);
   const sliderRef = useRef<Slider>(null);
+  const colRef = useRef<HTMLDivElement>(null);
+  const [lockedHeight, setLockedHeight] = useState<number>();
 
   useEffect(() => {
+    const h = colRef.current?.offsetHeight;
+    if (h) setLockedHeight(h);
     setMounted(true);
+    const t = window.setTimeout(() => setLockedHeight(undefined), 1000);
+    return () => window.clearTimeout(t);
   }, []);
 
   useEffect(() => {
@@ -216,7 +222,11 @@ const VideoSection = ({ initialVideos, content }: IVideoSectionProps) => {
           </a>
         </div>
 
-        <div className={sliderCol}>
+        <div
+          className={sliderCol}
+          ref={colRef}
+          style={lockedHeight ? { minHeight: lockedHeight } : undefined}
+        >
           {showNav && (
             <div className={navBtns}>
               <button
