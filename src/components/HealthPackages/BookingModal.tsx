@@ -469,6 +469,10 @@ const BookingModal = ({
     .filter(Boolean)
     .join('  |  ');
 
+  // "Prefer a call?" number comes from the admin setting API (helpline)
+  const helpline = (setting.helpline || '').trim();
+  const helplineHref = helpline.replace(/[^\d+]/g, '');
+
   return (
     <motion.div
       className={asPage ? style.pageRoot : style.modalOverlay}
@@ -1534,13 +1538,22 @@ const BookingModal = ({
                   {isSubmitting ? 'Sending...' : 'Send Booking Request'}
                 </button>
 
-                <p className={style.callLine}>
-                  <FaPhoneAlt aria-hidden="true" />
-                  Prefer a call?
-                  <a href={`tel:+8801344330011`}>
-                    {'+8801344330011'}
+                {helpline && (
+                  <a
+                    className={style.callCard}
+                    href={`tel:${helplineHref}`}
+                    aria-label={`Prefer a call? Call ${helpline}`}
+                  >
+                    <span className={style.callIcon} aria-hidden="true">
+                      <FaPhoneAlt />
+                    </span>
+                    <span className={style.callText}>
+                      <small>Prefer a call?</small>
+                      <strong>{helpline}</strong>
+                    </span>
+                    <span className={style.callCta}>Call now</span>
                   </a>
-                </p>
+                )}
               </form>
             </div>
           </div>

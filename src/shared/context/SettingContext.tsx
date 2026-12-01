@@ -11,6 +11,7 @@ export interface ISetting {
   contact_number_one?: string;
   contact_number_two?: string;
   contact_number_three?: string;
+  helpline?: string;
   address?: string;
   map_link?: string;
   facebook_link?: string;
