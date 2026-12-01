@@ -6,7 +6,9 @@
     place-items: center;
     overflow-y: auto;
     padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-    background: rgba(15, 20, 32, 0.4);
+    background: rgba(15, 20, 32, 0.55);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
 }
 
 .dialog {
@@ -169,6 +171,29 @@
     text-align: center;
 }
 
+.timer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #0b612d, #c3953d);
+    transform-origin: left center;
+    animation-name: autoCloseBar;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+    pointer-events: none;
+}
+
+@keyframes autoCloseBar {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -225,8 +250,8 @@
     .closeButton {
         top: 10px;
         right: 10px;
-        width: 36px;
-        height: 36px;
+        width: 44px;
+        height: 44px;
     }
     .previousButton {
         left: 8px;
@@ -246,6 +271,9 @@
     .dialog,
     .promotionImage {
         animation: none;
+    }
+    .timer {
+        display: none;
     }
     .iconButton,
     .dot {

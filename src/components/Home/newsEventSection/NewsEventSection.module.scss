@@ -159,8 +159,10 @@
     }
     @media (max-width: 640px) {
         grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding: 4px 0 2px;
         >*:nth-child(n + 2) {
-            display: none;
+            display: flex;
         }
     }
 }
@@ -371,5 +373,78 @@
         width: 30px;
         height: 30px;
         min-width: 30px;
+    }
+}
+
+
+/* ---------- Mobile (<=640px): full-width stacked cards, Our Journey style ---------- */
+
+@media (max-width: 640px) {
+    .card {
+        --c: #1a9a5b;
+        --shadow: rgba(26, 154, 91, 0.18);
+        --tone-bg: linear-gradient(180deg, #ffffff 0%, #dff4e6 100%);
+        width: 100%;
+        &[data-tone='gold'] {
+            --c: #c3953d;
+            --shadow: rgba(195, 149, 61, 0.24);
+            --tone-bg: linear-gradient(180deg, #ffffff 0%, #f7ecd8 100%);
+        }
+        a {
+            padding: 6px;
+            border-radius: 22px;
+            background: var(--tone-bg);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 20px var(--shadow);
+            &:active {
+                transform: scale(0.98);
+            }
+        }
+    }
+    .imageBox {
+        aspect-ratio: 16 / 9;
+        border-radius: 16px;
+    }
+    .dateBadge {
+        top: 12px;
+        left: 12px;
+        padding: 7px 11px;
+        border-radius: 10px;
+        background: var(--c);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+    }
+    .day {
+        font-size: 18px;
+    }
+    .cardBody {
+        flex: 0 0 auto;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 4px 4px 8px;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+    .title {
+        flex: 1;
+        min-width: 0;
+        font-size: 16px;
+        line-height: 1.4;
+        margin-bottom: 0;
+        min-height: 0;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+    .bottomRow {
+        flex-shrink: 0;
+        margin: 0;
+    }
+    .arrowBtn {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        background: var(--c);
+        box-shadow: 0 4px 10px var(--shadow);
     }
 }

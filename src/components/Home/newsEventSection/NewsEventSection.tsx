@@ -128,12 +128,13 @@ const NewsEventSection = ({ initialItems, content }: INewsEventSectionProps) => 
 
     const visibleSlides = getSlidesToShow(items.length, wantedSlides);
     const maxSlideIndex = Math.max(0, items.length - visibleSlides);
-    const showNav = items.length > visibleSlides;
+    const isMobile = wantedSlides === 1;
+    const showNav = !isMobile && items.length > visibleSlides;
     const isPrevDisabled = currentSlide <= 0;
     const isNextDisabled = currentSlide >= maxSlideIndex;
 
     const cards = items.map((item, index) => (
-        <div key={item.id} className={card}>
+        <div key={item.id} className={card} data-tone={index % 2 === 0 ? 'green' : 'gold'}>
             <Link href={`/news-events/${item.id}`} prefetch={false}>
                 <div className={imageBox}>
                     {item.image && (
@@ -198,7 +199,7 @@ const NewsEventSection = ({ initialItems, content }: INewsEventSectionProps) => 
                         </div>
                     )}
 
-                    {mounted ? (
+                    {mounted && !isMobile ? (
                         <Slider ref={sliderRef} {...settings}>
                             {cards}
                         </Slider>

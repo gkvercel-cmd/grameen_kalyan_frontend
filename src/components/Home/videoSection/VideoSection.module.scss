@@ -249,6 +249,10 @@ $bg-light: #F7F5F2;
         height: 100%;
         border: none;
     }
+    @media (max-width: 640px) {
+        border-radius: 18px;
+        box-shadow: 0 0 0 3px #fff, 0 10px 24px rgba(15, 74, 44, 0.22);
+    }
 }
 
 // shown until the slider mounts: same widths/spacing as the slider => no layout shift
@@ -263,6 +267,13 @@ $bg-light: #F7F5F2;
         grid-template-columns: minmax(0, 1fr);
         >*:nth-child(n + 2) {
             display: none;
+        }
+    }
+    @media (max-width: 640px) {
+        gap: 14px;
+        padding: 4px 0 2px;
+        >*:nth-child(n + 2) {
+            display: block;
         }
     }
 }

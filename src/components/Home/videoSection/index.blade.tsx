@@ -102,6 +102,7 @@ const VideoSection = ({ initialVideos, content }: IVideoSectionProps) => {
   const [mounted, setMounted] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [wantedSlides, setWantedSlides] = useState(2);
+  const [isMobile, setIsMobile] = useState(false);
   const sliderRef = useRef<Slider>(null);
 
   useEffect(() => {
@@ -119,7 +120,10 @@ const VideoSection = ({ initialVideos, content }: IVideoSectionProps) => {
   }, []);
 
   useEffect(() => {
-    const update = () => setWantedSlides(getWantedSlides());
+    const update = () => {
+      setWantedSlides(getWantedSlides());
+      setIsMobile(window.innerWidth <= 640);
+    };
     update();
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
@@ -158,7 +162,7 @@ const VideoSection = ({ initialVideos, content }: IVideoSectionProps) => {
 
   const visibleSlides = getSlidesToShow(videos.length, wantedSlides);
   const maxSlideIndex = Math.max(0, videos.length - visibleSlides);
-  const showNav = videos.length > visibleSlides;
+  const showNav = !isMobile && videos.length > visibleSlides;
   const isPrevDisabled = currentSlide <= 0;
   const isNextDisabled = currentSlide >= maxSlideIndex;
 
@@ -234,7 +238,7 @@ const VideoSection = ({ initialVideos, content }: IVideoSectionProps) => {
             </div>
           )}
 
-          {mounted ? (
+          {mounted && !isMobile ? (
             <Slider ref={sliderRef} {...settings}>
               {cards}
             </Slider>

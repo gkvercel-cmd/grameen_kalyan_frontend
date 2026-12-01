@@ -31,9 +31,28 @@ type PopupApiItem = {
 
 const POPUP_API_URL = 'https://admin.grameenkalyan.com/api/popup-images';
 const dismissalStorageKey = 'opening-popup-dismissed';
-const AUTO_CLOSE_DELAY = 7000; // 5 seconds
+const AUTO_CLOSE_DELAY = 7000; // 7 seconds
 
 const NO_PROMOTIONS: Promotion[] = [];
+
+// sessionStorage block/error hole-o popup jeno close hoy
+const isDismissed = () => {
+  if (document.documentElement.hasAttribute('data-popup-dismissed')) return true;
+  try {
+    return Boolean(window.sessionStorage.getItem(dismissalStorageKey));
+  } catch {
+    return false;
+  }
+};
+
+const markDismissed = () => {
+  document.documentElement.setAttribute('data-popup-dismissed', '');
+  try {
+    window.sessionStorage.setItem(dismissalStorageKey, 'true');
+  } catch {
+    // storage blocked: attribute ta diyei popup hide hobe
+  }
+};
 
 const OpeningPopup = ({
   initialPromotions = NO_PROMOTIONS,
@@ -66,7 +85,7 @@ const OpeningPopup = ({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (pathname !== '/' || window.sessionStorage.getItem(dismissalStorageKey)) {
+    if (pathname !== '/' || isDismissed()) {
       setIsOpen(false);
       return undefined;
     }
@@ -132,12 +151,12 @@ const OpeningPopup = ({
     };
   }, [isOpen]);
 
-  // Auto close popup after 3 seconds if user does not close it manually
+  // Auto close popup after 7 seconds if user does not close it manually
   useEffect(() => {
     if (!isOpen) return undefined;
 
     const autoCloseTimer = window.setTimeout(() => {
-      window.sessionStorage.setItem(dismissalStorageKey, 'true');
+      markDismissed();
       setIsOpen(false);
     }, AUTO_CLOSE_DELAY);
 
@@ -169,7 +188,7 @@ const OpeningPopup = ({
   if (!isOpen || promotions.length === 0) return null;
 
   const closePopup = () => {
-    window.sessionStorage.setItem(dismissalStorageKey, 'true');
+    markDismissed();
     setIsOpen(false);
   };
 
@@ -243,6 +262,7 @@ const OpeningPopup = ({
   return (
     <div
       className={styles.backdrop}
+      data-popup-backdrop=""
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) closePopup();
       }}
@@ -260,6 +280,7 @@ const OpeningPopup = ({
           ref={closeButtonRef}
           type="button"
           className={`${styles.iconButton} ${styles.closeButton}`}
+          data-popup-close=""
           onClick={closePopup}
           aria-label="Close promotions"
         >
@@ -354,6 +375,12 @@ const OpeningPopup = ({
             </span>
           </div>
         )}
+
+        <span
+          className={styles.timer}
+          style={{ animationDuration: `${AUTO_CLOSE_DELAY}ms` }}
+          aria-hidden="true"
+        />
       </section>
     </div>
   );

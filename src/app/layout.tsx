@@ -74,7 +74,8 @@ export default async function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(sessionStorage.getItem('opening-popup-dismissed'))document.documentElement.setAttribute('data-popup-dismissed','')}catch(e){}",
+              "try{if(sessionStorage.getItem('opening-popup-dismissed'))document.documentElement.setAttribute('data-popup-dismissed','')}catch(e){}" +
+              ";(function(){var d=document.documentElement,h=function(){d.setAttribute('data-popup-dismissed','');try{sessionStorage.setItem('opening-popup-dismissed','true')}catch(e){}};document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&(t.closest('[data-popup-close]')||(t.hasAttribute&&t.hasAttribute('data-popup-backdrop'))))h()});if(location.pathname==='/')setTimeout(h,7000)})();",
           }}
         />
       </head>
