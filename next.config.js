@@ -5,6 +5,9 @@ const nextConfig = {
     reactStrictMode: true,
     distDir: 'build',
     compress: true,
+    experimental: {
+        inlineCss: true, // CSS HTML er bhitore, alada blocking request lagbe na
+    },
     poweredByHeader: false,
     images: {
         formats: ['image/webp'],

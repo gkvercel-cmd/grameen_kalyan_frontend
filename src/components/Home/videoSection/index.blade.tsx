@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Slider from 'react-slick';
 import 'slick-carousel/slick/slick.css';
-import 'slick-carousel/slick/slick-theme.css';
 import style from './VideoSection.module.scss';
 import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 
@@ -74,10 +73,17 @@ const YouTubeFacade = ({ id, title }: { id: string; title: string }) => {
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+        src={`https://i.ytimg.com/vi_webp/${id}/hqdefault.webp`}
         alt=""
         loading="lazy"
         decoding="async"
+        onError={(e) => {
+          const el = e.currentTarget;
+          if (!el.dataset.fallback) {
+            el.dataset.fallback = '1';
+            el.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+          }
+        }}
       />
       <span className={playIcon} aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="currentColor">

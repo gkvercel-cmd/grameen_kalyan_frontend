@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { preload } from 'react-dom';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
@@ -42,6 +43,17 @@ const OpeningPopup = ({
   const pathname = usePathname();
   // on "/" the popup is part of the server HTML, so the image starts loading immediately
   const openOnServer = pathname === '/' && initialPromotions.length > 0;
+
+  // popup image ta <head> theke shuru-i dhora porbe (body-r shesh porjonto wait korbe na)
+  if (openOnServer && typeof window === 'undefined') {
+    preload(popupImageUrl(initialPromotions[0].image, 828), {
+      as: 'image',
+      imageSrcSet: popupSrcSet(initialPromotions[0].image),
+      imageSizes: POPUP_SIZES,
+      fetchPriority: 'high',
+    });
+  }
+
   const [isOpen, setIsOpen] = useState(openOnServer);
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -64,13 +76,18 @@ const OpeningPopup = ({
       setPromotions(initialPromotions);
       setActiveSlide(0);
       setIsOpen(true);
-      initialPromotions.slice(1).forEach((item) => {
-        const img = new window.Image();
-        img.srcset = popupSrcSet(item.image);
-        img.sizes = POPUP_SIZES;
-        img.src = popupImageUrl(item.image, 828);
-      });
-      return undefined;
+
+      // baki slide gulo pore load hobe, jate prothom image er sathe bandwidth niye lorai na kore
+      const warmTimer = window.setTimeout(() => {
+        initialPromotions.slice(1).forEach((item) => {
+          const img = new window.Image();
+          img.srcset = popupSrcSet(item.image);
+          img.sizes = POPUP_SIZES;
+          img.src = popupImageUrl(item.image, 828);
+        });
+      }, 3000);
+
+      return () => window.clearTimeout(warmTimer);
     }
 
     // fallback (server could not load popup data): fetch here, still no delay

@@ -2,8 +2,10 @@
 
 import { useEffect } from 'react';
 
-// every lazy image starts downloading right after the page has loaded,
-// and again for anything a new page / slider / API adds later
+type NetworkInfo = { saveData?: boolean; effectiveType?: string };
+
+// every lazy image starts downloading a little after the page is ready
+// (skipped on data-saver / slow connections)
 const makeEager = () => {
   document
     .querySelectorAll<HTMLImageElement>('img[loading="lazy"]')
@@ -12,28 +14,49 @@ const makeEager = () => {
     });
 };
 
+const isSlowConnection = () => {
+  const connection = (navigator as Navigator & { connection?: NetworkInfo })
+    .connection;
+  if (!connection) return false;
+  return (
+    Boolean(connection.saveData) ||
+    /^(slow-2g|2g|3g)$/.test(connection.effectiveType ?? '')
+  );
+};
+
 const EagerImages = () => {
   useEffect(() => {
+    if (isSlowConnection()) return undefined;
+
     let frame = 0;
+    let timer = 0;
+    let ready = false;
+
     const schedule = () => {
-      if (frame) return;
+      if (!ready || frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         makeEager();
       });
     };
 
-    if (document.readyState === 'complete') schedule();
-    else window.addEventListener('load', schedule, { once: true });
+    const start = () => {
+      timer = window.setTimeout(() => {
+        ready = true;
+        schedule();
+      }, 2500);
+    };
 
-    const observer = new MutationObserver(() => {
-      if (document.readyState === 'complete') schedule();
-    });
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+
+    const observer = new MutationObserver(schedule);
     observer.observe(document.body, { childList: true, subtree: true });
 
     return () => {
       observer.disconnect();
-      window.removeEventListener('load', schedule);
+      window.removeEventListener('load', start);
+      window.clearTimeout(timer);
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);

@@ -8,6 +8,7 @@ import React, {
   FormEvent,
 } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import Image from 'next/image';
 
 import { BiSolidPhoneCall } from 'react-icons/bi';
 import { IoIosMail } from 'react-icons/io';
@@ -202,7 +203,7 @@ const SidebarSticky = () => {
             aria-label="Search"
             aria-expanded={openSearch}
           >
-            <img src="/images/search.png" alt="" />
+            <Image src="/images/search.png" alt="" width={30} height={30} />
           </button>
           <div className={divider} />
           <button
