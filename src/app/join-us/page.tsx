@@ -15,6 +15,11 @@ const JoinUs = async () => {
 
   const departments = departmentsData?.data;
   const workTogetherImage = homePageContentData?.work_together_image;
+  const workTogetherContent = {
+    title: homePageContentData?.work_together_title,
+    titleTwo: homePageContentData?.work_together_title_two,
+    description: homePageContentData?.work_together_description,
+  };
 
   return (
     <>
@@ -26,7 +31,7 @@ const JoinUs = async () => {
       />
       <CulturalPriorities />
       <CareerForm departmentsData={departments} />
-      <WorkTogether image={workTogetherImage} />
+      <WorkTogether image={workTogetherImage} content={workTogetherContent} />
     </>
   );
 };

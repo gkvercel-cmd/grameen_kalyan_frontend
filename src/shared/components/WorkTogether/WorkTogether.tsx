@@ -87,6 +87,7 @@ const WorkTogether = ({ image, content }: IWorkTogetherProps) => {
             src={getImageSrc(image)}
             alt="Our team and partners working together"
             fill
+            loading="lazy"
             sizes="(max-width: 1024px) 100vw, 68vw"
           />
           <span className={mediaTint} />

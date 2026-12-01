@@ -77,6 +77,11 @@ const Corporate = async () => {
     'https://res.cloudinary.com/dboyf6lad/image/upload/v1692608043/information_technology_section_banner_t3wy0u.jpg';
 
   const workTogetherImage = homePageContentData?.work_together_image;
+  const workTogetherContent = {
+    title: homePageContentData?.work_together_title,
+    titleTwo: homePageContentData?.work_together_title_two,
+    description: homePageContentData?.work_together_description,
+  };
 
   return (
     <>
@@ -137,7 +142,7 @@ const Corporate = async () => {
         image={itImg}
       />
       <TeamGrid datas={filterTechnologyData} />
-      <WorkTogether image={workTogetherImage} />
+      <WorkTogether image={workTogetherImage} content={workTogetherContent} />
     </>
   );
 };

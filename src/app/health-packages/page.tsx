@@ -26,6 +26,11 @@ const HealthPackagesPage = async () => {
     url: '/home-contents',
   });
   const workTogetherImage = homePageContentData?.work_together_image;
+  const workTogetherContent = {
+    title: homePageContentData?.work_together_title,
+    titleTwo: homePageContentData?.work_together_title_two,
+    description: homePageContentData?.work_together_description,
+  };
   const { packages, filters } = await getHealthPackagesData();
 
   return (
@@ -41,9 +46,9 @@ const HealthPackagesPage = async () => {
         }
       />
       <HealthPackagesProvider packages={packages} filters={filters}>
-        <HealthPackages content={content} />
+      <HealthPackages content={content} />
       </HealthPackagesProvider>
-      <WorkTogether image={workTogetherImage} />
+      <WorkTogether image={workTogetherImage} content={workTogetherContent} />
     </>
   );
 };

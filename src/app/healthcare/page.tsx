@@ -26,6 +26,11 @@ const Healthcare = async () => {
   );
 
   const workTogetherImage = homePageContentData?.work_together_image;
+  const workTogetherContent = {
+    title: homePageContentData?.work_together_title,
+    titleTwo: homePageContentData?.work_together_title_two,
+    description: homePageContentData?.work_together_description,
+  };
 
   return (
     <>
@@ -39,7 +44,7 @@ const Healthcare = async () => {
       <MapSection />
       <MedicalCare medicalCareCategory={medicalCareCategoryData} />
       <MedicalCareList medicalCareCategory={medicalCareCategoryData} />
-      <WorkTogether image={workTogetherImage} />
+      <WorkTogether image={workTogetherImage} content={workTogetherContent} />
     </>
   );
 };

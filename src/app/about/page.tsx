@@ -62,6 +62,11 @@ const About = async () => {
   const aboutGrameenKalyanSectionData = aboutUsData?.presence_details;
 
   const workTogetherImage = homePageContentData?.work_together_image;
+  const workTogetherContent = {
+    title: homePageContentData?.work_together_title,
+    titleTwo: homePageContentData?.work_together_title_two,
+    description: homePageContentData?.work_together_description,
+  };
   const annuallyServeImage = homePageContentData?.annually_serve;
 
   return (
@@ -94,7 +99,7 @@ const About = async () => {
         <AboutGrameenKalyan aboutGkData={aboutGrameenKalyanSectionData} />
         <AchievementSection achievementData={achievementData?.data} />
         <BoardMemberSection boardMembersData={boardMemberData?.data} />
-        <WorkTogether image={workTogetherImage} />
+        <WorkTogether image={workTogetherImage} content={workTogetherContent} />
       </main>
     </MotionProvider>
   );

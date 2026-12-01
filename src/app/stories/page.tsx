@@ -22,6 +22,11 @@ const Stories = async () => {
   }));
 
   const workTogetherImage = homePageContentData?.work_together_image;
+  const workTogetherContent = {
+    title: homePageContentData?.work_together_title,
+    titleTwo: homePageContentData?.work_together_title_two,
+    description: homePageContentData?.work_together_description,
+  };
 
   return (
     <>
@@ -34,7 +39,7 @@ const Stories = async () => {
         subtitle={bannerData?.data?.subtitle}
       />
       <StorySection stroyCategories={storyCategoriesData} />
-      <WorkTogether image={workTogetherImage} />
+      <WorkTogether image={workTogetherImage} content={workTogetherContent} />
     </>
   );
 };

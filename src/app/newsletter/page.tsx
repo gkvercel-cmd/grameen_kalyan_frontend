@@ -14,11 +14,17 @@ const Newsletter = async () => {
   const newsletters = await useFetchLaravelData({ url: '/newsletter' });
   const homePageContentData = await useFetchLaravelData({ url: '/home-contents' });
   const workTogetherImage = homePageContentData?.work_together_image;
+  const workTogetherContent = {
+    title: homePageContentData?.work_together_title,
+    titleTwo: homePageContentData?.work_together_title_two,
+    description: homePageContentData?.work_together_description,
+  };
+  
   return (
     <>
       <HeroSection data={heroData} />
       <NewsletterSection data={newsletters.data} />
-      <WorkTogether image={workTogetherImage} />
+      <WorkTogether image={workTogetherImage} content={workTogetherContent} />
     </>
   );
 };
