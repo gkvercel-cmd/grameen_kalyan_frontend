@@ -85,7 +85,7 @@ const JourneySection = ({ about, serviceData }: IJourneySectionProps) => {
                     <span className={style.num}>{num}</span> {rest.join(' ')}
                 </motion.h2>
 
-                <motion.h4
+                <motion.h3
                     className={style.sub}
                     initial={{ opacity: 0, y: 40 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -93,7 +93,7 @@ const JourneySection = ({ about, serviceData }: IJourneySectionProps) => {
                     transition={{ duration: 0.5, delay: 0.1 }}
                 >
                     {about?.subTitleOne}
-                </motion.h4>
+                </motion.h3>
 
                 <p className={style.para}>{about?.subTitleTwo}</p>
 

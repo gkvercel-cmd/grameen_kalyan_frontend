@@ -52,7 +52,7 @@
 }
 
 .tag {
-    color: #c3953d;
+    color: $color-secondary-goldenrod;
     font-weight: 700;
     font-size: 13px;
     letter-spacing: 0.5px;
@@ -76,7 +76,7 @@
 .desc {
     font-size: min(2rem, 2.4vw);
     line-height: 1.5;
-    color: #5f6f68;
+    color: #4a5a53;
     margin-bottom: 22px;
     @media (max-width: 900px) {
         margin-bottom: 14px;

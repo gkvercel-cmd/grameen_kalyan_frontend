@@ -54,7 +54,7 @@ const BoardMemberCard = ({ memberData }: IBoardMemberCardProps) => {
             >
               <p>{memberData.description}</p>
             </motion.div>
-            <motion.h5
+            <motion.h3
               style={{ position: 'relative' }}
               initial={{ opacity: 0, bottom: '-5rem' }}
               whileInView={{ opacity: 1, bottom: '0' }}
@@ -63,7 +63,7 @@ const BoardMemberCard = ({ memberData }: IBoardMemberCardProps) => {
               className={memberName}
             >
               {memberData.name}
-            </motion.h5>
+            </motion.h3>
             <motion.span
               style={{ position: 'relative' }}
               initial={{ opacity: 0, bottom: '-5rem' }}

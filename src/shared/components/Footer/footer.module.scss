@@ -136,9 +136,16 @@ $gk-text: #1c1c1c;
             font-size: 2.1rem;
         }
         a {
+            display: inline-flex;
+            align-items: center;
+            align-self: flex-start;
+            min-height: 32px;
             color: inherit;
             text-decoration: none;
             transition: color 300ms;
+            @include response(vp-800) {
+                min-height: 44px;
+            }
             &:hover {
                 color: $color-primary;
             }
