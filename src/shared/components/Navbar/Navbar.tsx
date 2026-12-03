@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BiSolidDownArrow } from 'react-icons/bi';
-import { FaUserCircle } from 'react-icons/fa';
+import { FaUser, FaCalendarCheck, FaArrowRight } from 'react-icons/fa';
 import {
   FaFacebookF,
   FaYoutube,
@@ -108,7 +108,7 @@ const Navbar = ({
           })),
       ],
     },
-    { label: 'healthcare', href: '/healthcare' },
+    // { label: 'healthcare', href: '/healthcare' },
     {
       label: 'people',
       children: [
@@ -265,6 +265,19 @@ const Navbar = ({
 
       <div className={style.navRight}>
         {/* <LanguageSwitcher /> */}
+        <Link
+          href="/health-packages"
+          className={style.bookBtn}
+          aria-label="Book a healthcare package"
+        >
+          <span className={style.bookIcon} aria-hidden="true">
+            <FaCalendarCheck />
+          </span>
+          <span className={style.bookLabel}>
+            Book<span className={style.bookExtra}> Package</span>
+          </span>
+          <FaArrowRight className={style.bookArrow} aria-hidden="true" />
+        </Link>
         {user ? (
           <Link
             href="/dashboard"
@@ -293,11 +306,10 @@ const Navbar = ({
         ) : (
           <Link
             href="/login"
-            className={`${style.cartLink} ${style.loginLink}`}
+            className={style.loginBtn}
             aria-label="Login to My Account"
-            title="Login to My Account"
           >
-            <FaUserCircle aria-hidden="true" />
+            <FaUser aria-hidden="true" />
           </Link>
         )}
         
