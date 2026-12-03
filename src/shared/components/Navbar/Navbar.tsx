@@ -274,7 +274,7 @@ const Navbar = ({
             <FaCalendarCheck />
           </span>
           <span className={style.bookLabel}>
-            Book<span className={style.bookExtra}> Package</span>
+            Book<span className={style.bookExtra}> Healthcare Package</span>
           </span>
           <FaArrowRight className={style.bookArrow} aria-hidden="true" />
         </Link>
