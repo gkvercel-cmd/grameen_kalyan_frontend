@@ -264,8 +264,7 @@ const Navbar = ({
       </ul>
 
       <div className={style.navRight}>
-        {/* <LanguageSwitcher /> */}
-        <Link
+        {/* <Link
           href="/health-packages"
           className={style.bookBtn}
           aria-label="Book a healthcare package"
@@ -311,23 +310,7 @@ const Navbar = ({
           >
             <FaUser aria-hidden="true" />
           </Link>
-        )}
-        
-        {/* <Link
-          href="/cart"
-          className={style.cartLink}
-          aria-label={`Health package cart, ${cartCount} ${
-            cartCount === 1 ? 'package' : 'packages'
-          }`}
-          title="View health package cart"
-        >
-          <FaShoppingCart aria-hidden="true" />
-          {cartCount > 0 && (
-            <span className={style.cartBadge} aria-hidden="true">
-              {cartCount > 99 ? '99+' : cartCount}
-            </span>
-          )}
-        </Link> */}
+        )} */}
 
         <div className={style.social}>
           {socials.map(({ icon: Icon, href, label }) => (
