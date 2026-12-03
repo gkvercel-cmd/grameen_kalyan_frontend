@@ -1,536 +1,543 @@
 @import '../../../style/utils/base';
-
 @keyframes hoursFade {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .heroSection {
-  // --card-w drives every size inside the card, so the card always
-  // looks like the desktop design, just smaller
-  --map-h: max(calc(100svh - 16rem), 560px);
-  --card-w: clamp(380px, 32vw, 450px);
-  --card-r: clamp(72px, 5.05vw, 96px);
-  --card-b: clamp(20px, 1.7vw, 32px);
-
-  position: relative;
-  height: var(--map-h);
-  background: #f2f3f4;
-
-  // Tablets
-  @media (max-width: 900px) {
-    --map-h: max(calc(100svh - 8rem), 840px);
-    --card-w: min(460px, calc(100vw - 80px));
-    --card-r: 64px;
-    --card-b: 20px;
-  }
-
-  // Phones: card floats at the bottom-right over the map
-  @media (max-width: 720px) {
-    --map-h: clamp(400px, 54svh, 600px);
-    --card-w: min(340px, calc(100vw - 72px));
-    --card-r: 58px;
-    --card-b: 12px;
-    --card-lap: 0px;
-    --map-crop: 180px; // hides Google's address card, keeps the pin above the card
-
+    // --card-w drives every size inside the card, so the card always
+    // looks like the desktop design, just smaller
+    --map-h: max(calc(100svh - 16rem), 560px);
+    --card-w: clamp(380px, 32vw, 450px);
+    --card-r: clamp(72px, 5.05vw, 96px);
+    --card-b: clamp(20px, 1.7vw, 32px);
+    position: relative;
     height: var(--map-h);
-    padding-bottom: 0;
     background: #f2f3f4;
-  }
-
-  // Small phones
-  @media (max-width: 380px) {
-    --card-w: calc(100vw - 66px);
-    --card-r: 56px;
-    --card-b: 12px;
-  }
-
-  .bgImageContainer {
+    // Tablets
+    @media (max-width: 900px) {
+        --map-h: max(calc(100svh - 8rem), 840px);
+        --card-w: min(460px, calc(100vw - 80px));
+        --card-r: 64px;
+        --card-b: 20px;
+    }
+    // Phones: card floats at the bottom-right over the map
     @media (max-width: 720px) {
-      position: relative;
-      height: var(--map-h);
-      overflow: hidden;
-      background: #f2f3f4;
+        --map-h: clamp(400px, 54svh, 600px);
+        --card-w: min(340px, calc(100vw - 72px));
+        --card-r: 58px;
+        --card-b: 12px;
+        --card-lap: 0px;
+        --map-crop: 180px; // hides Google's address card, keeps the pin above the card
+        height: var(--map-h);
+        padding-bottom: 0;
+        background: #f2f3f4;
     }
-  }
-
-  iframe {
-    display: block;
-    width: 100%;
-    height: var(--map-h);
-    border: none;
-
-    // Phones: hide Google's address card, keep the pin in view
-    @media (max-width: 720px) {
-      position: absolute;
-      top: calc(var(--map-crop) * -1);
-      left: 0;
-      height: calc(var(--map-h) - var(--card-lap) + var(--map-crop));
+    // Small phones
+    @media (max-width: 380px) {
+        --card-w: calc(100vw - 66px);
+        --card-r: 56px;
+        --card-b: 12px;
     }
-  }
-
-  // Custom "Open in Maps" button (phones only)
-  .openMapsBtn {
-    display: none;
-
-    @media (max-width: 720px) {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      z-index: 2;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1;
-      color: #1a73e8;
-      text-decoration: none;
-      background: #fff;
-      border-radius: 10px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
-
-      svg {
-        width: 16px;
-        height: 16px;
-      }
-    }
-  }
-
-  // Floating card (right: 96px keeps it clear of the fixed contact sidebar)
-  .content {
-    position: absolute;
-    right: var(--card-r);
-    bottom: var(--card-b);
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    width: var(--card-w);
-    padding: calc(var(--card-w) * 0.074) calc(var(--card-w) * 0.067) calc(var(--card-w) * 0.052);
-    color: #fff;
-    background: linear-gradient(150deg, #0f7a39 0%, #0b612d 60%, #07451f 100%);
-    border-radius: calc(var(--card-w) * 0.089) calc(var(--card-w) * 0.0185) calc(var(--card-w) * 0.089) calc(var(--card-w) * 0.0185);
-    box-shadow: 0 24px 60px rgba(7, 69, 31, 0.35);
-    overflow: hidden;
-
-    @media (max-width: 720px) {
-      box-shadow: 0 14px 32px rgba(7, 69, 31, 0.35);
-    }
-
-    .layoutContainer {
-      position: absolute;
-      top: 0;
-      right: 0;
-      z-index: 0;
-      width: calc(var(--card-w) * 0.444);
-      height: calc(var(--card-w) * 0.444);
-      opacity: 0.55;
-      pointer-events: none;
-
-      .layoutImage {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-      }
-    }
-
-    .heading {
-      position: relative;
-      z-index: 1;
-      margin-bottom: calc(var(--card-w) * 0.04);
-      font-size: max(24px, calc(var(--card-w) * 0.085));
-      font-weight: 800;
-      line-height: 1.1;
-      color: #fff;
-
-      &::after {
-        content: '';
-        display: block;
-        width: calc(var(--card-w) * 0.104);
-        height: 4px;
-        margin-top: calc(var(--card-w) * 0.026);
-        border-radius: 999px;
-        background: $color-secondary;
-      }
-    }
-
-    // Segmented tab bar
-    // Segmented tab bar
-    .hoursTabs {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      gap: max(2px, calc(var(--card-w) * 0.0074));
-      width: 100%;
-      margin-bottom: calc(var(--card-w) * 0.026);
-      padding: max(3px, calc(var(--card-w) * 0.0093));
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-
-      @media (max-width: 720px) {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-    }
-
-    .hoursTab {
-      flex: 1 1 auto;
-      min-width: 0;
-      min-height: max(42px, calc(var(--card-w) * 0.081));
-      padding: 0 calc(var(--card-w) * 0.026);
-      font-family: inherit;
-      font-size: max(11px, calc(var(--card-w) * 0.024));
-      font-weight: 600;
-      white-space: nowrap;
-      color: #fff;
-      background: transparent;
-      border: none;
-      border-radius: 999px;
-      cursor: pointer;
-      transition:
-        background 0.2s,
-        color 0.2s;
-
-      &:hover {
-        background: rgba(255, 255, 255, 0.16);
-      }
-
-      &:focus-visible {
-        outline: 3px solid $color-secondary;
-        outline-offset: 2px;
-      }
-
-      small {
-        font-size: inherit;
-        font-weight: inherit;
-
-        &::before {
-          content: ' · ';
+    .bgImageContainer {
+        @media (max-width: 720px) {
+            position: relative;
+            height: var(--map-h);
+            overflow: hidden;
+            background: #f2f3f4;
         }
-      }
-
-      // Narrow cards: label on line 1, sub-label on line 2 (same pill look)
-      @media (max-width: 720px) {
+    }
+    iframe {
+        display: block;
+        width: 100%;
+        height: var(--map-h);
+        border: none;
+        // Phones: hide Google's address card, keep the pin in view
+        @media (max-width: 720px) {
+            position: absolute;
+            top: calc(var(--map-crop) * -1);
+            left: 0;
+            height: calc(var(--map-h) - var(--card-lap) + var(--map-crop));
+        }
+    }
+    // Custom "Open in Maps" button (phones only)
+    .openMapsBtn {
+        display: none;
+        @media (max-width: 720px) {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1;
+            color: #1a73e8;
+            text-decoration: none;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+            svg {
+                width: 16px;
+                height: 16px;
+            }
+        }
+    }
+    // Floating card (right: 96px keeps it clear of the fixed contact sidebar)
+    .content {
+        position: absolute;
+        right: var(--card-r);
+        bottom: var(--card-b);
+        z-index: 1;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 4px 2px;
-        line-height: 1.25;
-        text-align: center;
-        white-space: normal;
-
-        small {
-          display: block;
-          font-size: 0.92em;
-          font-weight: 500;
-          opacity: 0.85;
-
-          &::before {
-            content: none;
-          }
+        align-items: flex-start;
+        width: var(--card-w);
+        padding: calc(var(--card-w) * 0.074) calc(var(--card-w) * 0.067) calc(var(--card-w) * 0.052);
+        color: #fff;
+        background: linear-gradient(150deg, #0f7a39 0%, #0b612d 60%, #07451f 100%);
+        border-radius: calc(var(--card-w) * 0.089) calc(var(--card-w) * 0.0185) calc(var(--card-w) * 0.089) calc(var(--card-w) * 0.0185);
+        box-shadow: 0 24px 60px rgba(7, 69, 31, 0.35);
+        overflow: hidden;
+        // Draggable card
+        cursor: grab;
+        touch-action: none; // finger drag moves the card, not the page
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        will-change: transform;
+        transform: translate3d(var(--drag-x, 0px), var(--drag-y, 0px), 0) scale(var(--drag-scale, 1));
+        transition: box-shadow 0.25s ease;
+        &.dragging {
+            --drag-scale: 1.02;
+            cursor: grabbing;
+            box-shadow: 0 34px 70px rgba(7, 69, 31, 0.5);
+            transition: none;
+            .dragHandle::before {
+                width: 42px;
+                background: $color-secondary;
+            }
         }
-      }
-    }
-
-    .hoursTabActive {
-      color: $color-primary;
-      background: #fff;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
-
-      &:hover {
-        background: #fff;
-      }
-    }
-
-    // White hours panel
-    // White hours panel
-    .hoursPanel {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      align-items: center;
-      gap: calc(var(--card-w) * 0.03);
-      width: 100%;
-      margin-bottom: calc(var(--card-w) * 0.037);
-      padding: calc(var(--card-w) * 0.037) calc(var(--card-w) * 0.041);
-      color: $color-primary;
-      background: #fff;
-      border-radius: calc(var(--card-w) * 0.037);
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
-      animation: hoursFade 0.35s ease both;
-
-      @media (max-width: 720px) {
-        gap: calc(var(--card-w) * 0.028);
-        padding: calc(var(--card-w) * 0.037) calc(var(--card-w) * 0.032);
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        animation: none;
-      }
-    }
-
-    .hoursIcon {
-      flex-shrink: 0;
-      display: grid;
-      place-items: center;
-      width: max(30px, calc(var(--card-w) * 0.096));
-      height: max(30px, calc(var(--card-w) * 0.096));
-      color: $color-primary;
-      background: rgba($color-secondary, 0.25);
-      border-radius: 50%;
-
-      svg {
-        width: 50%;
-        height: 50%;
-      }
-
-      @media (max-width: 340px) {
-        display: none;
-      }
-    }
-
-    .hoursInfo {
-      min-width: 0;
-    }
-
-    .hoursTitle {
-      font-size: max(11.5px, calc(var(--card-w) * 0.024));
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: $color-text-darkGrey;
-    }
-
-    .hoursDays {
-      margin-top: 4px;
-      font-size: max(15px, calc(var(--card-w) * 0.037));
-      font-weight: 700;
-      color: #a97a14;
-    }
-
-    .hoursTime {
-      margin-top: calc(var(--card-w) * 0.011);
-      font-size: max(17px, calc(var(--card-w) * 0.059));
-      font-weight: 800;
-      line-height: 1.15;
-      color: $color-primary;
-
-      span {
-        display: inline-block;
-        white-space: nowrap;
-      }
-    }
-
-    // Mobile + tablet: compact card, minimal empty space
-    @media (max-width: 900px) {
-      padding: 14px 12px 12px;
-      border-radius: 24px 6px 24px 6px;
-
-      .layoutContainer {
-        width: calc(var(--card-w) * 0.34);
-        height: calc(var(--card-w) * 0.34);
-        opacity: 0.4;
-      }
-
-      .heading {
-        margin-bottom: 8px;
-        font-size: clamp(18px, calc(var(--card-w) * 0.062), 24px);
-        line-height: 1.1;
-
-        &::after {
-          width: 36px;
-          height: 3px;
-          margin-top: 6px;
+        &.settling {
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
         }
-      }
-
-      .hoursTabs {
-        gap: 2px;
-        margin-bottom: 8px;
-        padding: 2px;
-      }
-
-      .hoursTab {
-        min-height: 34px;
-        padding: 3px 2px;
-        font-size: 10.5px;
-        line-height: 1.2;
-      }
-
-      .hoursPanel {
-        gap: 8px;
-        margin-bottom: 8px;
-        padding: 8px 10px;
-        border-radius: 12px;
-      }
-
-      .hoursIcon {
-        width: 28px;
-        height: 28px;
-      }
-
-      .hoursTitle {
-        font-size: 10.5px;
-        letter-spacing: 0.03em;
-      }
-
-      .hoursDays {
-        margin-top: 1px;
-        font-size: 13px;
-      }
-
-      .hoursTime {
-        margin-top: 1px;
-        font-size: clamp(15px, calc(var(--card-w) * 0.052), 18px);
-      }
-    }
-
-    // Phones: footer button is hidden, so no extra gap below the panel
-    @media (max-width: 720px) {
-      padding-bottom: 12px;
-
-      .hoursPanel {
-        margin-bottom: 0;
-      }
-    }
-
-    // Laptop + desktop: compact card, less empty space
-    @media (min-width: 901px) {
-      padding: calc(var(--card-w) * 0.056) calc(var(--card-w) * 0.056) calc(var(--card-w) * 0.046);
-
-      .layoutContainer {
-        width: calc(var(--card-w) * 0.38);
-        height: calc(var(--card-w) * 0.38);
-        opacity: 0.45;
-      }
-
-      .heading {
-        margin-bottom: calc(var(--card-w) * 0.03);
-        font-size: clamp(24px, calc(var(--card-w) * 0.075), 32px);
-
-        &::after {
-          width: 40px;
-          height: 3px;
-          margin-top: 8px;
+        @media (max-width: 720px) {
+            box-shadow: 0 14px 32px rgba(7, 69, 31, 0.35);
         }
-      }
-
-      .hoursTabs {
-        margin-bottom: calc(var(--card-w) * 0.022);
-        padding: 3px;
-      }
-
-      .hoursTab {
-        min-height: 36px;
-        padding: 0 10px;
-        font-size: 11px;
-      }
-
-      .hoursPanel {
-        gap: 12px;
-        margin-bottom: calc(var(--card-w) * 0.03);
-        padding: 12px 16px;
-        border-radius: 16px;
-      }
-
-      .hoursIcon {
-        width: 36px;
-        height: 36px;
-      }
-
-      .hoursTitle {
-        font-size: 11px;
-      }
-
-      .hoursDays {
-        margin-top: 2px;
-        font-size: 14px;
-      }
-
-      .hoursTime {
-        margin-top: 2px;
-        font-size: clamp(20px, calc(var(--card-w) * 0.052), 24px);
-      }
+        .layoutContainer {
+            position: absolute;
+            top: 0;
+            right: 0;
+            z-index: 0;
+            width: calc(var(--card-w) * 0.444);
+            height: calc(var(--card-w) * 0.444);
+            opacity: 0.55;
+            pointer-events: none;
+            .layoutImage {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+        }
+        // Grip pill at the top of the card (drag hint + keyboard handle)
+        .dragHandle {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            z-index: 2;
+            display: grid;
+            place-items: center;
+            width: 72px;
+            height: 24px;
+            padding: 0;
+            background: transparent;
+            border: none;
+            border-radius: 0 0 14px 14px;
+            transform: translateX(-50%);
+            cursor: grab;
+            &::before {
+                content: '';
+                width: 34px;
+                height: 4px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.5);
+                transition: width 0.2s, background 0.2s;
+            }
+            &:hover::before,
+            &:focus-visible::before {
+                width: 42px;
+                background: $color-secondary;
+            }
+            &:focus-visible {
+                outline: 2px solid $color-secondary;
+                outline-offset: -2px;
+            }
+        }
+        // Reset position button (shows only after the card is moved)
+        .resetBtn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 2;
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.25s;
+            svg {
+                width: 15px;
+                height: 15px;
+            }
+            &:hover {
+                background: rgba(255, 255, 255, 0.28);
+                transform: rotate(-35deg);
+            }
+            &:focus-visible {
+                outline: 2px solid $color-secondary;
+                outline-offset: 2px;
+            }
+        }
+        .heading {
+            position: relative;
+            z-index: 1;
+            margin-bottom: calc(var(--card-w) * 0.04);
+            font-size: max(24px, calc(var(--card-w) * 0.085));
+            font-weight: 800;
+            line-height: 1.1;
+            color: #fff;
+            &::after {
+                content: '';
+                display: block;
+                width: calc(var(--card-w) * 0.104);
+                height: 4px;
+                margin-top: calc(var(--card-w) * 0.026);
+                border-radius: 999px;
+                background: $color-secondary;
+            }
+        }
+        // Segmented tab bar
+        .hoursTabs {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            gap: max(2px, calc(var(--card-w) * 0.0074));
+            width: 100%;
+            margin-bottom: calc(var(--card-w) * 0.026);
+            padding: max(3px, calc(var(--card-w) * 0.0093));
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            @media (max-width: 720px) {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        .hoursTab {
+            flex: 1 1 auto;
+            min-width: 0;
+            min-height: max(42px, calc(var(--card-w) * 0.081));
+            padding: 0 calc(var(--card-w) * 0.026);
+            font-family: inherit;
+            font-size: max(11px, calc(var(--card-w) * 0.024));
+            font-weight: 600;
+            white-space: nowrap;
+            color: #fff;
+            background: transparent;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            &:hover {
+                background: rgba(255, 255, 255, 0.16);
+            }
+            &:focus-visible {
+                outline: 3px solid $color-secondary;
+                outline-offset: 2px;
+            }
+            small {
+                font-size: inherit;
+                font-weight: inherit;
+                &::before {
+                    content: ' · ';
+                }
+            }
+            // Narrow cards: label on line 1, sub-label on line 2 (same pill look)
+            @media (max-width: 720px) {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 4px 2px;
+                line-height: 1.25;
+                text-align: center;
+                white-space: normal;
+                small {
+                    display: block;
+                    font-size: 0.92em;
+                    font-weight: 500;
+                    opacity: 0.85;
+                    &::before {
+                        content: none;
+                    }
+                }
+            }
+        }
+        .hoursTabActive {
+            color: $color-primary;
+            background: #fff;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+            &:hover {
+                background: #fff;
+            }
+        }
+        // White hours panel
+        // White hours panel
+        .hoursPanel {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: calc(var(--card-w) * 0.03);
+            width: 100%;
+            margin-bottom: calc(var(--card-w) * 0.037);
+            padding: calc(var(--card-w) * 0.037) calc(var(--card-w) * 0.041);
+            color: $color-primary;
+            background: #fff;
+            border-radius: calc(var(--card-w) * 0.037);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+            animation: hoursFade 0.35s ease both;
+            @media (max-width: 720px) {
+                gap: calc(var(--card-w) * 0.028);
+                padding: calc(var(--card-w) * 0.037) calc(var(--card-w) * 0.032);
+            }
+            @media (prefers-reduced-motion: reduce) {
+                animation: none;
+            }
+        }
+        .hoursIcon {
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            width: max(30px, calc(var(--card-w) * 0.096));
+            height: max(30px, calc(var(--card-w) * 0.096));
+            color: $color-primary;
+            background: rgba($color-secondary, 0.25);
+            border-radius: 50%;
+            svg {
+                width: 50%;
+                height: 50%;
+            }
+            @media (max-width: 340px) {
+                display: none;
+            }
+        }
+        .hoursInfo {
+            min-width: 0;
+        }
+        .hoursTitle {
+            font-size: max(11.5px, calc(var(--card-w) * 0.024));
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: $color-text-darkGrey;
+        }
+        .hoursDays {
+            margin-top: 4px;
+            font-size: max(15px, calc(var(--card-w) * 0.037));
+            font-weight: 700;
+            color: #a97a14;
+        }
+        .hoursTime {
+            margin-top: calc(var(--card-w) * 0.011);
+            font-size: max(17px, calc(var(--card-w) * 0.059));
+            font-weight: 800;
+            line-height: 1.15;
+            color: $color-primary;
+            span {
+                display: inline-block;
+                white-space: nowrap;
+            }
+        }
+        // Mobile + tablet: compact card, minimal empty space
+        @media (max-width: 900px) {
+            padding: 14px 12px 12px;
+            border-radius: 24px 6px 24px 6px;
+            .layoutContainer {
+                width: calc(var(--card-w) * 0.34);
+                height: calc(var(--card-w) * 0.34);
+                opacity: 0.4;
+            }
+            .heading {
+                margin-bottom: 8px;
+                font-size: clamp(18px, calc(var(--card-w) * 0.062), 24px);
+                line-height: 1.1;
+                &::after {
+                    width: 36px;
+                    height: 3px;
+                    margin-top: 6px;
+                }
+            }
+            .hoursTabs {
+                gap: 2px;
+                margin-bottom: 8px;
+                padding: 2px;
+            }
+            .hoursTab {
+                min-height: 34px;
+                padding: 3px 2px;
+                font-size: 10.5px;
+                line-height: 1.2;
+            }
+            .hoursPanel {
+                gap: 8px;
+                margin-bottom: 8px;
+                padding: 8px 10px;
+                border-radius: 12px;
+            }
+            .hoursIcon {
+                width: 28px;
+                height: 28px;
+            }
+            .hoursTitle {
+                font-size: 10.5px;
+                letter-spacing: 0.03em;
+            }
+            .hoursDays {
+                margin-top: 1px;
+                font-size: 13px;
+            }
+            .hoursTime {
+                margin-top: 1px;
+                font-size: clamp(15px, calc(var(--card-w) * 0.052), 18px);
+            }
+        }
+        // Phones: footer button is hidden, so no extra gap below the panel
+        @media (max-width: 720px) {
+            padding-bottom: 12px;
+            .hoursPanel {
+                margin-bottom: 0;
+            }
+        }
+        // Laptop + desktop: compact card, less empty space
+        @media (min-width: 901px) {
+            padding: calc(var(--card-w) * 0.056) calc(var(--card-w) * 0.056) calc(var(--card-w) * 0.046);
+            .layoutContainer {
+                width: calc(var(--card-w) * 0.38);
+                height: calc(var(--card-w) * 0.38);
+                opacity: 0.45;
+            }
+            .heading {
+                margin-bottom: calc(var(--card-w) * 0.03);
+                font-size: clamp(24px, calc(var(--card-w) * 0.075), 32px);
+                &::after {
+                    width: 40px;
+                    height: 3px;
+                    margin-top: 8px;
+                }
+            }
+            .hoursTabs {
+                margin-bottom: calc(var(--card-w) * 0.022);
+                padding: 3px;
+            }
+            .hoursTab {
+                min-height: 36px;
+                padding: 0 10px;
+                font-size: 11px;
+            }
+            .hoursPanel {
+                gap: 12px;
+                margin-bottom: calc(var(--card-w) * 0.03);
+                padding: 12px 16px;
+                border-radius: 16px;
+            }
+            .hoursIcon {
+                width: 36px;
+                height: 36px;
+            }
+            .hoursTitle {
+                font-size: 11px;
+            }
+            .hoursDays {
+                margin-top: 2px;
+                font-size: 14px;
+            }
+            .hoursTime {
+                margin-top: 2px;
+                font-size: clamp(20px, calc(var(--card-w) * 0.052), 24px);
+            }
+        }
     }
-  }
 }
 
 // Link pill at the bottom of the card
 .taglineFooter {
-  position: relative;
-  z-index: 1;
-  max-width: 100%;
-
-  // Phones: hide the regional locations button
-  @media (max-width: 720px) {
-    display: none;
-  }
-
-  a {
-    display: inline-flex;
-    align-items: center;
-    gap: max(6px, calc(var(--card-w) * 0.0185));
-    padding: max(10px, calc(var(--card-w) * 0.0185)) max(10px, calc(var(--card-w) * 0.033)) max(10px, calc(var(--card-w) * 0.0185)) max(8px, calc(var(--card-w) * 0.026));
-    font-size: max(11px, calc(var(--card-w) * 0.026));
-    font-weight: 700;
-    line-height: 1.25;
-    color: #fff;
-    text-decoration: none;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 999px;
-    transition:
-      background 0.2s,
-      transform 0.2s;
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.24);
-      transform: translateX(-3px);
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+    // Phones: hide the regional locations button
+    @media (max-width: 720px) {
+        display: none;
     }
-
-    img {
-      flex-shrink: 0;
-      width: max(18px, calc(var(--card-w) * 0.052));
-      height: auto;
-      object-fit: contain;
-      filter: brightness(0) invert(1);
-    }
-  }
-
-  @media (max-width: 900px) {
     a {
-      gap: 6px;
-      padding: 7px 10px;
-      font-size: 11px;
-      border-radius: 14px;
-
-      img {
-        width: 16px;
-      }
+        display: inline-flex;
+        align-items: center;
+        gap: max(6px, calc(var(--card-w) * 0.0185));
+        padding: max(10px, calc(var(--card-w) * 0.0185)) max(10px, calc(var(--card-w) * 0.033)) max(10px, calc(var(--card-w) * 0.0185)) max(8px, calc(var(--card-w) * 0.026));
+        font-size: max(11px, calc(var(--card-w) * 0.026));
+        font-weight: 700;
+        line-height: 1.25;
+        color: #fff;
+        text-decoration: none;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 999px;
+        transition: background 0.2s, transform 0.2s;
+        &:hover {
+            background: rgba(255, 255, 255, 0.24);
+            transform: translateX(-3px);
+        }
+        img {
+            flex-shrink: 0;
+            width: max(18px, calc(var(--card-w) * 0.052));
+            height: auto;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+        }
     }
-  }
-
-  // Laptop + desktop: compact link pill
-  @media (min-width: 901px) {
-    a {
-      gap: 8px;
-      padding: 8px 14px 8px 10px;
-      font-size: 12px;
-
-      img {
-        width: 18px;
-      }
+    @media (max-width: 900px) {
+        a {
+            gap: 6px;
+            padding: 7px 10px;
+            font-size: 11px;
+            border-radius: 14px;
+            img {
+                width: 16px;
+            }
+        }
     }
-  }
+    // Laptop + desktop: compact link pill
+    @media (min-width: 901px) {
+        a {
+            gap: 8px;
+            padding: 8px 14px 8px 10px;
+            font-size: 12px;
+            img {
+                width: 18px;
+            }
+        }
+    }
 }
