@@ -13,7 +13,7 @@ import EagerImages from '@/shared/components/EagerImages/EagerImages';
 import { AuthProvider } from '@/shared/context/AuthContext';
 import { SettingProvider } from '@/shared/context/SettingContext';
 import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
-
+export const dynamic = 'force-dynamic';
 // const inter = Inter({ subsets: ['latin'] });
 
 export async function generateMetadata() {
