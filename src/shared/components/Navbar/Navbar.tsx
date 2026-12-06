@@ -98,7 +98,7 @@ const Navbar = ({
     {
       label: 'services',
       children: [
-        { label: 'healthcare Packages', href: '/health-packages' },
+        // { label: 'healthcare Packages', href: '/health-packages' },
         { label: 'healthcare', href: '/healthcare' },
         ...safeServices
           .filter((s) => s.title !== 'Healthcare') // avoid duplicate healthcare
