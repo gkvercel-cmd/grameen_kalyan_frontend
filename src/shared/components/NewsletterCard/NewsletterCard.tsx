@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -16,8 +16,9 @@ const remoteCovers = [
   'https://globalhealthcaremagazine.com/wp-content/uploads/2026/12/Amina-Lasbahani_Web_Cover-Page.jpg',
 ];
 
+// shown when a cover in remoteCovers fails to load
 const dummyImg =
-  'https://globalhealthcaremagazine.com/wp-content/uploads/2026/12/Boyd-A.-Lowry_Cover-Page.jpg';
+  'https://res.cloudinary.com/dboyf6lad/image/upload/v1693472682/MicrosoftTeams-image_80_wmqvsd.png';
 
 import style from './newsletterCard.module.scss';
 
@@ -64,13 +65,19 @@ const NewsletterCard = ({
   featured = false,
 }: INewsletterCardProps) => {
   const [failed, setFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
 
-  // cover by issue number -> API image -> dummy image
+  // cover by issue number -> dummy image if it fails to load
   const idx = issue ? (issue - 1) % remoteCovers.length : -1;
   const remoteCover = idx >= 0 ? remoteCovers[idx] : undefined;
-  const apiCover = data.image?.startsWith('http') ? data.image : dummyImg;
-  const cover = failed ? apiCover : remoteCover || apiCover;
+  const cover = failed ? dummyImg : remoteCover || dummyImg;
   const published = formatDate(data.created_at);
+
+  // catches images that already failed before React attached onError
+  useEffect(() => {
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth === 0) setFailed(true);
+  }, []);
 
   return (
     <Link
@@ -83,12 +90,15 @@ const NewsletterCard = ({
       <div className={media}>
         <div className={coverFrame}>
           <Image
+            ref={imgRef}
             className={img}
             src={cover}
             alt=""
             width={600}
             height={800}
             priority={featured}
+            unoptimized={!failed}
+            referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
             placeholder="empty"
             sizes={
