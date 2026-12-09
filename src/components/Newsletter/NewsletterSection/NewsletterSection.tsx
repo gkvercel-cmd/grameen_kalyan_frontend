@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 import { INewsletter } from '@/shared/types/newsletter';
 import { NewsletterCard } from '@/shared/components/NewsletterCard';
@@ -13,9 +13,6 @@ const {
   eyebrow,
   heading,
   subtitle,
-  stat,
-  statNumber,
-  statLabel,
   featuredWrap,
   archiveTitle,
   toolbar,
@@ -26,8 +23,17 @@ const {
   sortGroup,
   sortBtn,
   sortBtnActive,
+  yearBar,
+  yearChip,
+  yearChipActive,
   count,
   grid,
+  yearGroup,
+  yearHead,
+  yearNo,
+  yearCount,
+  moreWrap,
+  moreBtn,
   empty,
   emptyIcon,
   emptyBtn,
@@ -35,6 +41,15 @@ const {
 
 // search & sort bar shows only when there are enough issues to need it
 const SHOW_TOOLS_FROM = 4;
+
+// issues shown per page ("Load more" adds this many)
+const PAGE_SIZE = 8;
+
+const getYear = (value?: string) => {
+  if (!value) return '';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '' : String(d.getUTCFullYear());
+};
 
 type SortOrder = 'newest' | 'oldest';
 
@@ -45,6 +60,8 @@ interface INewsletterSectionProps {
 const NewsletterSection = ({ data }: INewsletterSectionProps) => {
   const [query, setQuery] = useState('');
   const [order, setOrder] = useState<SortOrder>('newest');
+  const [year, setYear] = useState('all');
+  const [limit, setLimit] = useState(PAGE_SIZE);
 
   // oldest -> newest by id, so every issue keeps a stable "Issue 01, 02..." number
   const all = useMemo(() => {
@@ -54,22 +71,50 @@ const NewsletterSection = ({ data }: INewsletterSectionProps) => {
       .map((item, i) => ({ ...item, issue: i + 1 }));
   }, [data]);
 
-  const isSearching = query.trim() !== '';
+  const isSearching = query.trim() !== '' || year !== 'all';
+
+  const years = useMemo(
+    () =>
+      Array.from(
+        new Set(all.map((item) => getYear(item.created_at)).filter(Boolean))
+      ).sort((a, b) => Number(b) - Number(a)),
+    [all]
+  );
 
   // newest issue gets the big "Latest Issue" card (hidden while searching)
   const featured = !isSearching && all.length > 0 ? all[all.length - 1] : null;
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const pool = q
-      ? all.filter((item) => item.title?.toLowerCase().includes(q))
-      : all.slice(0, -1);
+    const base = isSearching ? all : all.slice(0, -1);
+    const pool = base.filter(
+      (item) =>
+        (!q || item.title?.toLowerCase().includes(q)) &&
+        (year === 'all' || getYear(item.created_at) === year)
+    );
     return order === 'newest' ? [...pool].reverse() : pool;
-  }, [all, query, order]);
+  }, [all, query, order, year, isSearching]);
 
   const poolSize = isSearching ? all.length : Math.max(all.length - 1, 0);
 
   const showTools = all.length >= SHOW_TOOLS_FROM;
+
+  // back to the first page whenever search / sort / year changes
+  useEffect(() => {
+    setLimit(PAGE_SIZE);
+  }, [query, order, year]);
+
+  const shown = useMemo(() => visible.slice(0, limit), [visible, limit]);
+
+  // group by publish year, like a magazine archive
+  const groups = useMemo(() => {
+    const map = new Map<string, typeof shown>();
+    shown.forEach((item) => {
+      const key = getYear(item.created_at) || 'Earlier';
+      map.set(key, [...(map.get(key) || []), item]);
+    });
+    return Array.from(map, ([label, items]) => ({ label, items }));
+  }, [shown]);
 
   return (
     <section className={section} aria-labelledby="newsletter-heading">
@@ -84,15 +129,6 @@ const NewsletterSection = ({ data }: INewsletterSectionProps) => {
             to read it online.
           </p>
         </div>
-
-        {all.length > 0 && (
-          <div className={stat}>
-            <span className={statNumber}>{String(all.length).padStart(2, '0')}</span>
-            <span className={statLabel}>
-              {all.length === 1 ? 'Issue' : 'Issues'} published
-            </span>
-          </div>
-        )}
       </div>
 
       {featured && (
@@ -157,23 +193,67 @@ const NewsletterSection = ({ data }: INewsletterSectionProps) => {
         </div>
       )}
 
+      {showTools && years.length > 1 && (
+        <div
+          className={yearBar}
+          role="group"
+          aria-label="Filter newsletters by year"
+        >
+          {['all', ...years].map((y) => (
+            <button
+              key={y}
+              type="button"
+              className={`${yearChip} ${year === y ? yearChipActive : ''}`}
+              onClick={() => setYear(y)}
+              aria-pressed={year === y}
+            >
+              {y === 'all' ? 'All years' : y}
+            </button>
+          ))}
+        </div>
+      )}
+
       {showTools && (
         <p className={count} aria-live="polite">
-          Showing <strong>{visible.length}</strong> of {poolSize} issues
+          Showing <strong>{shown.length}</strong> of {poolSize} issues
         </p>
       )}
 
-      {visible.length > 0 && (
-        <ul className={grid}>
-          {visible.map((item, index) => (
-            <li
-              key={item.id}
-              style={{ '--i': Math.min(index, 8) } as React.CSSProperties}
-            >
-              <NewsletterCard data={item} issue={item.issue} />
-            </li>
-          ))}
-        </ul>
+      {groups.map((group) => (
+        <div key={group.label} className={yearGroup}>
+          {groups.length > 1 && (
+            <div className={yearHead}>
+              <span className={yearNo}>{group.label}</span>
+              <span className={yearCount}>
+                {group.items.length}{' '}
+                {group.items.length === 1 ? 'issue' : 'issues'}
+              </span>
+            </div>
+          )}
+          <ul className={grid}>
+            {group.items.map((item, index) => (
+              <li
+                key={item.id}
+                style={{ '--i': Math.min(index, 8) } as React.CSSProperties}
+              >
+                <NewsletterCard data={item} issue={item.issue} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+
+      {visible.length > shown.length && (
+        <div className={moreWrap}>
+          <button
+            type="button"
+            className={moreBtn}
+            onClick={() => setLimit((n) => n + PAGE_SIZE)}
+          >
+            Load more issues
+            <small>{visible.length - shown.length} left</small>
+          </button>
+        </div>
       )}
 
       {!featured && visible.length === 0 && (
@@ -187,13 +267,16 @@ const NewsletterSection = ({ data }: INewsletterSectionProps) => {
               ? 'Try a different word, or clear the search to see every issue.'
               : 'Our next issue is on its way. Please check back shortly.'}
           </p>
-          {query && (
+          {(query || year !== 'all') && (
             <button
               type="button"
               className={emptyBtn}
-              onClick={() => setQuery('')}
+              onClick={() => {
+                setQuery('');
+                setYear('all');
+              }}
             >
-              Clear search
+              Clear filters
             </button>
           )}
         </div>

@@ -5,6 +5,26 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { INewsletter } from '@/shared/types/newsletter';
+
+import cover01 from '@/assets/images/newsleatter/07.webp';
+import cover02 from '@/assets/images/newsleatter/02.webp';
+import cover03 from '@/assets/images/newsleatter/03.webp';
+import cover04 from '@/assets/images/newsleatter/04.jpg';
+import cover05 from '@/assets/images/newsleatter/05.webp';
+import cover06 from '@/assets/images/newsleatter/06.jpg';
+import cover07 from '@/assets/images/newsleatter/01.jpg';
+
+// local book covers, Issue 01 uses the first image, Issue 02 the second...
+const localCovers = [
+  cover01,
+  cover02,
+  cover03,
+  cover04,
+  cover05,
+  cover06,
+  cover07,
+];
+
 const dummyImg =
   'https://res.cloudinary.com/dboyf6lad/image/upload/v1693472682/MicrosoftTeams-image_80_wmqvsd.png';
 
@@ -13,10 +33,10 @@ import style from './newsletterCard.module.scss';
 const {
   card,
   media,
+  cover: coverFrame,
   img,
+  spine,
   overlay,
-  badge,
-  issueTag,
   body,
   title,
   cta,
@@ -24,8 +44,9 @@ const {
   featuredCard,
   featuredLabel,
   liveDot,
-  meta,
   desc,
+  brand,
+  dateTag,
 } = style;
 
 const formatDate = (value?: string) => {
@@ -51,8 +72,10 @@ const NewsletterCard = ({
   issue,
   featured = false,
 }: INewsletterCardProps) => {
-  const cover = data.image?.startsWith('http') ? data.image : dummyImg;
-  const issueLabel = issue ? `Issue ${String(issue).padStart(2, '0')}` : '';
+  // local cover by issue number, falls back to the API image, then the dummy image
+  const localCover = issue ? localCovers[(issue - 1) % localCovers.length] : undefined;
+  const cover =
+    localCover || (data.image?.startsWith('http') ? data.image : dummyImg);
   const published = formatDate(data.created_at);
 
   return (
@@ -64,21 +87,32 @@ const NewsletterCard = ({
       aria-label={`Read newsletter: ${data.title}`}
     >
       <div className={media}>
-        <Image
-          className={img}
-          src={cover}
-          alt=""
-          width={featured ? 1200 : 800}
-          height={featured ? 800 : 550}
-          sizes={
-            featured
-              ? '(max-width: 900px) 100vw, 55vw'
-              : '(max-width: 560px) 100vw, (max-width: 900px) 50vw, (max-width: 1280px) 33vw, 25vw'
-          }
-        />
-        <span className={overlay} aria-hidden="true" />
-        <span className={badge}>Newsletter</span>
-        {issueLabel && <span className={issueTag}>{issueLabel}</span>}
+        <div className={coverFrame}>
+          <Image
+            className={img}
+            src={cover}
+            alt=""
+            width={600}
+            height={800}
+            priority={featured}
+            placeholder={typeof cover === 'string' ? 'empty' : 'blur'}
+            sizes={
+              featured
+                ? '(max-width: 900px) 70vw, 320px'
+                : '(max-width: 560px) 40vw, (max-width: 900px) 45vw, (max-width: 1280px) 30vw, 22vw'
+            }
+          />
+          <span className={spine} aria-hidden="true" />
+          <span className={overlay} aria-hidden="true" />
+          <span className={brand} aria-hidden="true">
+            Grameen Kalyan
+          </span>
+          {published && (
+            <time className={dateTag} dateTime={data.created_at}>
+              {published}
+            </time>
+          )}
+        </div>
       </div>
 
       <div className={body}>
@@ -95,22 +129,23 @@ const NewsletterCard = ({
             the full issue to read it online.
           </p>
         )}
-        {published && <span className={meta}>{published}</span>}
-        <span className={cta}>
-          Read Newsletter
-          <svg
-            className={ctaArrow}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </span>
+        {featured && (
+          <span className={cta}>
+            Read Newsletter
+            <svg
+              className={ctaArrow}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        )}
       </div>
     </Link>
   );
