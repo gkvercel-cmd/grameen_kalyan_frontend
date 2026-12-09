@@ -6,8 +6,6 @@ import Link from 'next/link';
 
 import { INewsletter } from '@/shared/types/newsletter';
 
-// cover images, Issue 01 uses the first URL, Issue 02 the second...
-// if a cover fails to load, the API image (then the dummy image) is used instead
 const remoteCovers = [
   'https://globalhealthcaremagazine.com/wp-content/uploads/2026/12/Boyd-A.-Lowry_Cover-Page.jpg',
   'https://worldhealthleadersmag.com/wp-content/uploads/2025/12/Top-Cardiologists-Shaping-the-Future-of-Heart-Health.jpg',
