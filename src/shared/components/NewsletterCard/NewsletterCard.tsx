@@ -17,7 +17,7 @@ const remoteCovers = [
 ];
 
 const dummyImg =
-  'https://res.cloudinary.com/dboyf6lad/image/upload/v1693472682/MicrosoftTeams-image_80_wmqvsd.png';
+  'https://globalhealthcaremagazine.com/wp-content/uploads/2026/12/Boyd-A.-Lowry_Cover-Page.jpg';
 
 import style from './newsletterCard.module.scss';
 
