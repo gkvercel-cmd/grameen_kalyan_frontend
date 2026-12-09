@@ -1,28 +1,21 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
 import { INewsletter } from '@/shared/types/newsletter';
 
-import cover01 from '@/assets/images/newsleatter/07.webp';
-import cover02 from '@/assets/images/newsleatter/02.webp';
-import cover03 from '@/assets/images/newsleatter/03.webp';
-import cover04 from '@/assets/images/newsleatter/04.jpg';
-import cover05 from '@/assets/images/newsleatter/05.webp';
-import cover06 from '@/assets/images/newsleatter/06.jpg';
-import cover07 from '@/assets/images/newsleatter/01.jpg';
-
-// local book covers, Issue 01 uses the first image, Issue 02 the second...
-const localCovers = [
-  cover01,
-  cover02,
-  cover03,
-  cover04,
-  cover05,
-  cover06,
-  cover07,
+// cover images, Issue 01 uses the first URL, Issue 02 the second...
+// if a cover fails to load, the API image (then the dummy image) is used instead
+const remoteCovers = [
+  'https://globalhealthcaremagazine.com/wp-content/uploads/2026/12/Boyd-A.-Lowry_Cover-Page.jpg',
+  'https://worldhealthleadersmag.com/wp-content/uploads/2025/12/Top-Cardiologists-Shaping-the-Future-of-Heart-Health.jpg',
+  'https://thumbs.dreamstime.com/b/health-medical-icons-hand-drawn-illustration-layout-magazine-35193883.jpg',
+  'https://healthtechmagazine.net/sites/healthtechmagazine.net/files/mag_covers/HLTECH_Q126_C1.jpg',
+  'https://alpepllc.com/wp-content/uploads/2025/07/Global-Healthcare-Magazine-Cover-July-2025-1-e1755628067776.png',
+  'https://xray.ufl.edu/files/2024/08/Magazine-Cover-Dr.-Forghani.jpg',
+  'https://globalhealthcaremagazine.com/wp-content/uploads/2026/12/Amina-Lasbahani_Web_Cover-Page.jpg',
 ];
 
 const dummyImg =
@@ -72,10 +65,13 @@ const NewsletterCard = ({
   issue,
   featured = false,
 }: INewsletterCardProps) => {
-  // local cover by issue number, falls back to the API image, then the dummy image
-  const localCover = issue ? localCovers[(issue - 1) % localCovers.length] : undefined;
-  const cover =
-    localCover || (data.image?.startsWith('http') ? data.image : dummyImg);
+  const [failed, setFailed] = useState(false);
+
+  // cover by issue number -> API image -> dummy image
+  const idx = issue ? (issue - 1) % remoteCovers.length : -1;
+  const remoteCover = idx >= 0 ? remoteCovers[idx] : undefined;
+  const apiCover = data.image?.startsWith('http') ? data.image : dummyImg;
+  const cover = failed ? apiCover : remoteCover || apiCover;
   const published = formatDate(data.created_at);
 
   return (
@@ -95,7 +91,8 @@ const NewsletterCard = ({
             width={600}
             height={800}
             priority={featured}
-            placeholder={typeof cover === 'string' ? 'empty' : 'blur'}
+            onError={() => setFailed(true)}
+            placeholder="empty"
             sizes={
               featured
                 ? '(max-width: 900px) 70vw, 320px'

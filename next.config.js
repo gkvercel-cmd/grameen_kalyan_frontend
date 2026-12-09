@@ -19,6 +19,12 @@ const nextConfig = {
             { protocol: 'https', hostname: 'grameenkalyan.com' },
             { protocol: 'https', hostname: '**.stitbd.app' },
             { protocol: 'https', hostname: 'res.cloudinary.com' },
+            { protocol: 'https', hostname: 'globalhealthcaremagazine.com' },
+            { protocol: 'https', hostname: 'xray.ufl.edu' },
+            { protocol: 'https', hostname: 'alpepllc.com' },
+            { protocol: 'https', hostname: 'thumbs.dreamstime.com' },
+            { protocol: 'https', hostname: 'healthtechmagazine.net' },
+            { protocol: 'https', hostname: 'worldhealthleadersmag.com' },
         ],
     },
     sassOptions: {
