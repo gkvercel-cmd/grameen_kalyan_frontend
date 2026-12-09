@@ -1,5 +1,4 @@
 @import '../../../style/utils/base';
-// thick page block visible on the right and bottom of a book
 @mixin bookEdge($drop) {
     box-shadow: 1px 1px 0 #e6dbc2, 2px 2px 0 #fbf7ec, 3px 3px 0 #e6dbc2, 4px 4px 0 #fbf7ec, 5px 5px 0 #e6dbc2, 6px 6px 0 #d4c4a0, $drop;
 }
