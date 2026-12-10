@@ -18,3 +18,17 @@ export const toAbsoluteImageUrl = (src?: string | null): string | undefined => {
 /** Safe array accessor for API payloads that may be undefined or an error string */
 export const asArray = <T>(value: unknown): T[] =>
   Array.isArray(value) ? (value as T[]) : [];
+
+
+/** HTML tag/entity strip (admin editor kokhono plain text field-eo "<!DOCTYPE html>..." save kore) */
+export const htmlToText = (value?: string | null): string => {
+  if (!value || typeof value !== 'string') return '';
+
+  return value
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+};

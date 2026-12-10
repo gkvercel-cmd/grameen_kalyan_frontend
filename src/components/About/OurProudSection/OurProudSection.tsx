@@ -8,13 +8,10 @@ import {
   RevealItem,
   RevealText,
 } from '../Motion';
-import { asArray } from '../Shared/aboutHelpers';
+import { asArray, toAbsoluteImageUrl } from '../Shared/aboutHelpers';
 
 import style from './ourProudSection.module.scss';
 import { IOurProudSection } from './ourProudSection.type';
-
-const bgImage =
-  'https://res.cloudinary.com/dboyf6lad/image/upload/v1692613875/proud-bg_bu0agc.jpg';
 
 const {
   annualSection,
@@ -35,34 +32,50 @@ const OurProudSection = ({
   proudPresenceData,
   headingText,
   subHeadingText,
+  image,
 }: IOurProudSection) => {
   const stats =
     asArray<IOurProudSection['proudPresenceData'][number]>(proudPresenceData);
+  const headingString = headingText?.trim();
+  const subHeadingString = subHeadingText?.trim();
+  const bgSrc = toAbsoluteImageUrl(image);
+  const hasHeader = Boolean(headingString || subHeadingString);
+
+  // API te heading ar stats kichui na thakle section hide
+  if (!hasHeader && stats.length === 0) return null;
 
   return (
     <section className={annualSection}>
-      <ParallaxImage
-        className={bgContainer}
-        src={bgImage}
-        alt=""
-        depth={18}
-        position="center top"
-        sizes="100vw"
-      />
+      {bgSrc && (
+        <ParallaxImage
+          className={bgContainer}
+          src={bgSrc}
+          alt=""
+          depth={18}
+          position="center top"
+          sizes="100vw"
+        />
+      )}
       <div className={overlay} />
 
       <div className={inner}>
-        <div className={header}>
-          <RevealText
-            as="h2"
-            className={heading}
-            lines={[{ text: headingText }]}
-          />
-          <Reveal as="p" className={subHeading} delay={0.2} distance={20}>
-            {subHeadingText}
-          </Reveal>
-          <Reveal className={bar} direction="none" delay={0.35} />
-        </div>
+        {hasHeader && (
+          <div className={header}>
+            {headingString && (
+              <RevealText
+                as="h2"
+                className={heading}
+                lines={[{ text: headingString }]}
+              />
+            )}
+            {subHeadingString && (
+              <Reveal as="p" className={subHeading} delay={0.2} distance={20}>
+                {subHeadingString}
+              </Reveal>
+            )}
+            <Reveal className={bar} direction="none" delay={0.35} />
+          </div>
+        )}
 
         <RevealGroup className={gridContainer} stagger={0.12} amount={0.2}>
           {stats.map((data) => (

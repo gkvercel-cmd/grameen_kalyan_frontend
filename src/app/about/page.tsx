@@ -12,7 +12,7 @@ import { ImpactAreas } from '@/components/About/ImpactAreas';
 import WorkTogether from '@/shared/components/WorkTogether/WorkTogether';
 import MotionProvider from '@/components/About/Motion/MotionProvider';
 import { StoryOfInceptionSection } from '@/components/About/StoryOfInceptionSection';
-import { asArray } from '@/components/About/Shared/aboutHelpers';
+import { asArray, htmlToText } from '@/components/About/Shared/aboutHelpers';
 import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 import { reverseFilterDataByKey } from '@/shared/utils/pageHelpers/filterData.helper';
 import { IAnnuallyServe } from '@/shared/types/annuallyServe';
@@ -20,7 +20,6 @@ import { IAnnuallyServe } from '@/shared/types/annuallyServe';
 const About = async () => {
   // all endpoints are independent -> fetch them in parallelsssss
   const [
-    bannerData,
     aboutUsData,
     summeryReportData,
     ourProudPresenceData,
@@ -29,7 +28,6 @@ const About = async () => {
     serviceContent,
     homePageContentData,
   ] = await Promise.all([
-    useFetchLaravelData({ url: '/banners/about' }),
     useFetchLaravelData({ url: '/about-us-contents' }),
     useFetchLaravelData({ url: '/summary-report-settings/basic' }),
     useFetchLaravelData({ url: '/summary-report-settings/healthcare' }),
@@ -43,6 +41,9 @@ const About = async () => {
   const vision = aboutUsData?.vision;
   const missionVisionTitle = aboutUsData?.mission_vision_title;
   const missionVisionSubtitle = aboutUsData?.mission_vision_subtitle;
+
+  const heroImage = aboutUsData?.banner_image;
+  const heroTitle = htmlToText(aboutUsData?.title);
 
   const aboutSectionData = {
     heading: aboutUsData?.company_intro_title,
@@ -67,38 +68,49 @@ const About = async () => {
     titleTwo: homePageContentData?.work_together_title_two,
     description: homePageContentData?.work_together_description,
   };
-  const annuallyServeImage = homePageContentData?.annually_serve;
 
   return (
     <MotionProvider>
       <main>
-        <ParallaxHero
-          title={bannerData?.data?.title}
-          subtitle={bannerData?.data?.subtitle}
-          backgroundImage={bannerData?.data?.banner}
-        />
+        {(heroImage || heroTitle) && (
+          <ParallaxHero title={heroTitle} backgroundImage={heroImage} />
+        )}
         <MissionVision
           title={missionVisionTitle}
           subtitle={missionVisionSubtitle}
           mission={mission}
           vision={vision}
         />
-        <ImpactAreas serviceData={serviceContent?.data} />
+        <ImpactAreas
+          serviceData={serviceContent?.data}
+          titleOne={aboutUsData?.impact_areas_title_one}
+          titleTwo={aboutUsData?.impact_areas_title_two}
+          titleThree={aboutUsData?.impact_areas_title_three}
+        />
         <AboutUs data={aboutSectionData} />
         <StoryOfInceptionSection
           data={annuallyReportData}
-          image={annuallyServeImage}
-          headingText="Story of Inception"
+          image={aboutUsData?.inception_banner_image}
+          headingText={aboutUsData?.story_of_inception_title}
         />
         <EmpoweringSection empoweringData={empoweringSectionData} />
         <OurProudSection
           proudPresenceData={ourProudPresenceData?.data}
-          headingText="Our Proud Presence"
-          subHeadingText="Across the Country"
+          headingText={
+            aboutUsData?.presence_title || aboutUsData?.our_production_title
+          }
+          subHeadingText={
+            aboutUsData?.presence_sub_title ||
+            aboutUsData?.our_production_subtitle
+          }
+          image={aboutUsData?.presence_banner_image}
         />
         <AboutGrameenKalyan aboutGkData={aboutGrameenKalyanSectionData} />
         <AchievementSection achievementData={achievementData?.data} />
-        <BoardMemberSection boardMembersData={boardMemberData?.data} />
+        <BoardMemberSection
+          boardMembersData={boardMemberData?.data}
+          headingText={aboutUsData?.board_members_title}
+        />
         <WorkTogether image={workTogetherImage} content={workTogetherContent} />
       </main>
     </MotionProvider>

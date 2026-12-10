@@ -1,9 +1,8 @@
 /* eslint-disable react-hooks/rules-of-hooks */
-
-import { useFetch } from '@/shared/hook';
+import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 
 export async function getAllComments(contentId: number) {
-  const data = await useFetch({ url: `/comments?content_id=${contentId}` });
+  const data = await useFetchLaravelData({ url: `/comments?content_id=${contentId}` });
 
   return data;
 }

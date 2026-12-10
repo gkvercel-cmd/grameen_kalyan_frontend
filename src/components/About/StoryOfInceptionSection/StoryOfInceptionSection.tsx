@@ -18,9 +18,6 @@ import style from './storyOfInception.module.scss';
 
 const BASE_URL = 'https://admin.grameenkalyan.com';
 
-// Fallback image if the API doesn't return one
-const fallbackImage =
-    'https://res.cloudinary.com/dboyf6lad/image/upload/v1692613874/about-annual_u4175k.jpg';
 
 interface IStat {
     title: string;
@@ -94,28 +91,34 @@ const CountUp = ({ value, duration = 2, delay = 0, suffix = '+', className }: IC
 const StoryOfInceptionSection = ({
     data = [],
     image,
-    headingText = 'Story of Inception',
+    headingText,
 }: IStoryOfInceptionProps) => {
     const imageSrc = image
         ? image.startsWith('http')
             ? image
             : `${BASE_URL}${image}`
-        : fallbackImage;
+        : undefined;
+    const headingString = headingText?.trim();
+
+    // API te heading ar stats kichui na thakle section hide
+    if (!headingString && data.length === 0) return null;
 
     return (
         <section className={style.section}>
             <div className={style.card}>
-                <div className={style.left}>
-                    <motion.h2
-                        className={style.heading}
-                        initial={{ opacity: 0, y: 30 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.5 }}
-                    >
-                        {headingText}
-                    </motion.h2>
-                </div>
+                {headingString && (
+                    <div className={style.left}>
+                        <motion.h2
+                            className={style.heading}
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.5 }}
+                        >
+                            {headingString}
+                        </motion.h2>
+                    </div>
+                )}
 
                 <ul className={style.list}>
                     {data.map((item, index) => (
@@ -141,16 +144,18 @@ const StoryOfInceptionSection = ({
                     ))}
                 </ul>
 
-                <div className={style.imageWrap}>
-                    <Image
-                        className={style.img}
-                        src={imageSrc}
-                        alt="Health worker"
-                        fill
-                        sizes="(max-width: 900px) 100vw, 33vw"
-                        priority
-                    />
-                </div>
+                {imageSrc && (
+                    <div className={style.imageWrap}>
+                        <Image
+                            className={style.img}
+                            src={imageSrc}
+                            alt={headingString || ''}
+                            fill
+                            sizes="(max-width: 900px) 100vw, 33vw"
+                            priority
+                        />
+                    </div>
+                )}
             </div>
         </section>
     );

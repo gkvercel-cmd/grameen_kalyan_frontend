@@ -40,6 +40,9 @@ const {
 
 interface IImpactAreasProps {
   serviceData?: IServiceSectionData[];
+  titleOne?: string | null;
+  titleTwo?: string | null;
+  titleThree?: string | null;
 }
 
 type Tone = 'green' | 'gold';
@@ -55,11 +58,26 @@ const ICONS: Record<string, React.ElementType> = {
 const getHref = (data: IServiceSectionData) =>
   data.title === 'Healthcare' ? '/healthcare' : `/services/${data.id}`;
 
-const ImpactAreas = ({ serviceData }: IImpactAreasProps) => {
+const ImpactAreas = ({
+  serviceData,
+  titleOne,
+  titleTwo,
+  titleThree,
+}: IImpactAreasProps) => {
   const services = asArray<IServiceSectionData>(serviceData);
+  const partOne = titleOne?.trim();
+  const partTwo = titleTwo?.trim();
+  const partThree = titleThree?.trim();
+  const hasStatement = Boolean(partOne || partTwo || partThree);
+
+  // API te heading ar service kichui na thakle section hide
+  if (!hasStatement && services.length === 0) return null;
 
   return (
-    <section className={impact} aria-labelledby="impact-areas-title">
+    <section
+      className={impact}
+      aria-labelledby={hasStatement ? 'impact-areas-title' : undefined}
+    >
       <div className={decor} aria-hidden="true">
         <span className={glow} />
         <span className={dots} />
@@ -69,13 +87,16 @@ const ImpactAreas = ({ serviceData }: IImpactAreasProps) => {
         {/* ---------- Left: statement + button ---------- */}
         <div className={intro}>
 
-          <Reveal as="h2" className={statement} delay={0.1}>
-            <span id="impact-areas-title">
-              Millions of People at{' '}
-              <span className={highlight}>Bottom of the Pyramid</span> are
-              Served with Empathy and Care
-            </span>
-          </Reveal>
+          {hasStatement && (
+            <Reveal as="h2" className={statement} delay={0.1}>
+              <span id="impact-areas-title">
+                {partOne}
+                {partOne && partTwo ? ' ' : ''}
+                {partTwo && <span className={highlight}>{partTwo}</span>}
+                {partThree ? ` ${partThree}` : ''}
+              </span>
+            </Reveal>
+          )}
 
           <Reveal delay={0.2}>
             <Link href="/services" className={moreLink}>

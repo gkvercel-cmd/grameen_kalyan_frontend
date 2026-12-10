@@ -25,8 +25,12 @@ const {
 
 const COLUMNS = 4; // desktop grid columns (dividers are drawn after every row)
 
-const BoardMemberSection = ({ boardMembersData }: IBoardMemberSectionProps) => {
+const BoardMemberSection = ({
+  boardMembersData,
+  headingText,
+}: IBoardMemberSectionProps) => {
   const members = asArray<IBoardMember>(boardMembersData);
+  const headingString = headingText?.trim();
 
   const chairman = members.filter((data) => data.designation === 'Chairman');
   const boardMembers = members.filter(
@@ -38,13 +42,15 @@ const BoardMemberSection = ({ boardMembersData }: IBoardMemberSectionProps) => {
   return (
     <section className={boardMemberSection}>
       <div className={container}>
-        <header className={header}>
-          <RevealText
-            as="h2"
-            className={heading}
-            lines={[{ text: 'Board Members' }]}
-          />
-        </header>
+        {headingString && (
+          <header className={header}>
+            <RevealText
+              as="h2"
+              className={heading}
+              lines={[{ text: headingString }]}
+            />
+          </header>
+        )}
 
         {chairman.map((data) => (
           <React.Fragment key={data.id}>
