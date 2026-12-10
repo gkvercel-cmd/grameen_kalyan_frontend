@@ -30,14 +30,17 @@ const {
   spine,
   overlay,
   body,
+  kicker,
   title,
+  metaRow,
+  viewBtn,
+  viewIcon,
   cta,
   ctaArrow,
   featuredCard,
   featuredLabel,
   liveDot,
   desc,
-  brand,
   dateTag,
 } = style;
 
@@ -48,6 +51,18 @@ const formatDate = (value?: string) => {
   return d.toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+};
+
+// "December 2025" style date for the card body
+const formatMonth = (value?: string) => {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en-GB', {
+    month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
   });
@@ -72,6 +87,7 @@ const NewsletterCard = ({
   const remoteCover = idx >= 0 ? remoteCovers[idx] : undefined;
   const cover = failed ? dummyImg : remoteCover || dummyImg;
   const published = formatDate(data.created_at);
+  const month = formatMonth(data.created_at);
 
   // catches images that already failed before React attached onError
   useEffect(() => {
@@ -104,15 +120,12 @@ const NewsletterCard = ({
             sizes={
               featured
                 ? '(max-width: 900px) 70vw, 320px'
-                : '(max-width: 560px) 40vw, (max-width: 900px) 45vw, (max-width: 1280px) 30vw, 22vw'
+                : '(max-width: 600px) 100vw, (max-width: 900px) 50vw, (max-width: 1280px) 33vw, 420px'
             }
           />
-          <span className={spine} aria-hidden="true" />
+          {featured && <span className={spine} aria-hidden="true" />}
           <span className={overlay} aria-hidden="true" />
-          <span className={brand} aria-hidden="true">
-            Grameen Kalyan
-          </span>
-          {published && (
+          {featured && published && (
             <time className={dateTag} dateTime={data.created_at}>
               {published}
             </time>
@@ -121,35 +134,83 @@ const NewsletterCard = ({
       </div>
 
       <div className={body}>
-        {featured && (
-          <span className={featuredLabel}>
-            <i className={liveDot} aria-hidden="true" />
-            Latest Issue
-          </span>
-        )}
-        <h3 className={title}>{data.title}</h3>
-        {featured && (
-          <p className={desc}>
-            Stories, milestones and community updates from Grameen Kalyan. Open
-            the full issue to read it online.
-          </p>
-        )}
-        {featured && (
-          <span className={cta}>
-            Read Newsletter
-            <svg
-              className={ctaArrow}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </span>
+        {featured ? (
+          <>
+            <span className={featuredLabel}>
+              <i className={liveDot} aria-hidden="true" />
+              Latest Issue
+            </span>
+            <h3 className={title}>{data.title}</h3>
+            <p className={desc}>
+              Stories, milestones and community updates from Grameen Kalyan. Open
+              the full issue to read it online.
+            </p>
+            <span className={cta}>
+              Read Newsletter
+              <svg
+                className={ctaArrow}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </>
+        ) : (
+          <>
+            <span className={kicker}>Newsletter</span>
+            <h3 className={title}>{data.title}</h3>
+            {month && (
+              <time className={metaRow} dateTime={data.created_at}>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="5" width="18" height="16" rx="2" />
+                  <path d="M16 3v4M8 3v4M3 10h18" />
+                </svg>
+                {month}
+              </time>
+            )}
+            <span className={viewBtn}>
+              <svg
+                className={viewIcon}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              View Newsletter
+              <svg
+                className={ctaArrow}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </>
         )}
       </div>
     </Link>
