@@ -30,6 +30,9 @@ const {
   altText,
   altPeriod,
   altTitle,
+  altIcon,
+  altIconPdf,
+  altIconWeb,
 } = style;
 
 
@@ -55,6 +58,9 @@ const getQuarter = (value?: string) => {
   const start = Math.floor(d.getUTCMonth() / 3) * 3;
   return `${MONTHS[start]} - ${MONTHS[start + 2]} ${d.getUTCFullYear()}`;
 };
+
+// true when the link opens a .pdf file, otherwise it is an online e-paper
+const isPdfLink = (link?: string) => /\.pdf(?:$|[?#])/i.test(link || '');
 
 interface INewsletterSectionProps {
   data: INewsletter[];
@@ -155,6 +161,7 @@ const NewsletterSection = ({ data }: INewsletterSectionProps) => {
           <ul className={altGrid}>
             {visible.map((item, index) => {
               const period = getQuarter(item.created_at);
+              const pdf = isPdfLink(item.link);
               return (
                 <li
                   key={`list-${item.id}`}
@@ -165,8 +172,39 @@ const NewsletterSection = ({ data }: INewsletterSectionProps) => {
                     href={item.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`Read newsletter: ${item.title}`}
+                    aria-label={`Read newsletter (${pdf ? 'PDF' : 'online'}): ${item.title}`}
                   >
+                    <span
+                      className={`${altIcon} ${pdf ? altIconPdf : altIconWeb}`}
+                      aria-hidden="true"
+                    >
+                      {pdf ? (
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                          <path d="M14 3v5h5" />
+                          <path d="M9 13h6M9 17h4" />
+                        </svg>
+                      ) : (
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                        </svg>
+                      )}
+                    </span>
                     <span className={altText}>
                       {period && <span className={altPeriod}>{period}</span>}
                       <span className={altTitle}>{item.title}</span>
