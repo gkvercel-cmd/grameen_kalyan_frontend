@@ -22,6 +22,14 @@ const {
   moreBtn,
   empty,
   emptyIcon,
+  altSection,
+  altHead,
+  altHeading,
+  altGrid,
+  altCard,
+  altText,
+  altPeriod,
+  altTitle,
 } = style;
 
 
@@ -32,6 +40,20 @@ const getYear = (value?: string) => {
   if (!value) return '';
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? '' : String(d.getUTCFullYear());
+};
+
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+// "October - December 2026" quarter label from the publish date
+const getQuarter = (value?: string) => {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  const start = Math.floor(d.getUTCMonth() / 3) * 3;
+  return `${MONTHS[start]} - ${MONTHS[start + 2]} ${d.getUTCFullYear()}`;
 };
 
 interface INewsletterSectionProps {
@@ -114,6 +136,46 @@ const NewsletterSection = ({ data }: INewsletterSectionProps) => {
             Load more issues
             <small>{visible.length - shown.length} left</small>
           </button>
+        </div>
+      )}
+
+      {/* ===== Option B: compact newsletter list (client preview) ===== */}
+      {visible.length > 0 && (
+        <div
+          className={altSection}
+          role="region"
+          aria-labelledby="newsletter-list-heading"
+        >
+          <div className={altHead}>
+            <span className={eyebrow}>Archive</span>
+            <h3 id="newsletter-list-heading" className={altHeading}>
+              All Newsletter <em>Issues</em>
+            </h3>
+          </div>
+          <ul className={altGrid}>
+            {visible.map((item, index) => {
+              const period = getQuarter(item.created_at);
+              return (
+                <li
+                  key={`list-${item.id}`}
+                  style={{ '--i': Math.min(index, 8) } as React.CSSProperties}
+                >
+                  <a
+                    className={altCard}
+                    href={item.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Read newsletter: ${item.title}`}
+                  >
+                    <span className={altText}>
+                      {period && <span className={altPeriod}>{period}</span>}
+                      <span className={altTitle}>{item.title}</span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
 
