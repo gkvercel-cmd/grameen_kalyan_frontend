@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 
 import CulturalPrioritiesCard from '../CulturalPrioritiesCard/CulturalPrioritiesCard';
-import culturalPrioritiesData from '@/assets/data/culturalPrioritiesData';
+import { ICulturalPrioritiesCard } from '../CulturalPrioritiesCard/CulturalPrioritiesCard.type';
 
 import style from './culturalPriorities.module.scss';
 
@@ -17,41 +17,63 @@ const {
   highlight,
   subText,
   cards,
+  noIntro,
 } = style;
 
-const CulturalPriorities = () => {
+interface ICulturalPrioritiesProps {
+  content?: {
+    culturalpriorities_heading_one?: string;
+    culturalpriorities_heading_two?: string;
+  };
+  priorities?: ICulturalPrioritiesCard[];
+}
+
+const CulturalPriorities = ({
+  content,
+  priorities = [],
+}: ICulturalPrioritiesProps) => {
   const [inView, setInView] = useState(false);
+
+  const headingText = content?.culturalpriorities_heading_one?.trim();
+  const subText_ = content?.culturalpriorities_heading_two?.trim();
+  const hasIntro = Boolean(headingText || subText_);
+  const hasCards = priorities.length > 0;
+
+  // API te kichu na thakle pura section hide
+  if (!hasIntro && !hasCards) return null;
+
+  const rootClass = [
+    culturalPriorities,
+    inView ? show : '',
+    hasIntro ? '' : noIntro,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <motion.div
-      className={inView ? `${culturalPriorities} ${show}` : culturalPriorities}
+      className={rootClass}
       onViewportEnter={() => setInView(true)}
       viewport={{ once: true, amount: 0.2 }}
     >
-      <div className={intro}>
-        <h2 className={heading}>
-          Grameen Kalyan goes out of its way to harmonize cultural priorities & values to the employees and health force
-          {/* <span className={highlight}>
-            {' '}
-          </span> */}
-        </h2>
-        <p className={subText}>
-          We are committed to serving people and communities by providing
-          quality healthcare, education and support services, while upholding
-          the highest standards of integrity, compassion and social
-          responsibility.
-        </p>
-      </div>
-      <div className={cards}>
-        {culturalPrioritiesData.map((data) => {
-          if (Number(data.number) % 2 === 0) {
-            return (
-              <CulturalPrioritiesCard key={data.number} data={data} reverse />
-            );
-          }
-          return <CulturalPrioritiesCard key={data.number} data={data} />;
-        })}
-      </div>
+      {hasIntro && (
+        <div className={intro}>
+          {headingText && <h2 className={heading}>{headingText}</h2>}
+          {subText_ && <p className={subText}>{subText_}</p>}
+        </div>
+      )}
+      {hasCards && (
+        <div className={cards}>
+          {priorities.map((data, index) => (
+            <CulturalPrioritiesCard
+              key={data.id ?? index}
+              data={data}
+              index={index}
+              reverse={index % 2 === 1}
+            />
+          ))}
+        </div>
+      )}
     </motion.div>
   );
 };

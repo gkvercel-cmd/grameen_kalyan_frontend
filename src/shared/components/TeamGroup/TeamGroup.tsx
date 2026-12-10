@@ -22,6 +22,12 @@ const TeamGroup = ({
   marginTop,
   image,
 }: ITeamGroup) => {
+  const textOne = headingTextOne?.trim();
+  const textTwo = headingTextTwo?.trim();
+
+  // heading na thakle (API te data nai) kichu render hobe na
+  if (!textOne && !textTwo) return null;
+
   return (
     <div
       className={
@@ -30,13 +36,13 @@ const TeamGroup = ({
     >
       <h1
         className={
-          headingTextOne && headingTextTwo
+          textOne && textTwo
             ? `${heading}`
             : `${heading} ${headingSingle}`
         }
       >
-        <span>{headingTextOne}</span>
-        <span>{headingTextTwo}</span>
+        {textOne && <span>{textOne}</span>}
+        {textTwo && <span>{textTwo}</span>}
       </h1>
       {/* <div className={container}>
         <div className={bgContainer}>

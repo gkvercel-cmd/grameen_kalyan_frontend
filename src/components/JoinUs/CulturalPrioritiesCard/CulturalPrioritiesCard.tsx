@@ -22,25 +22,21 @@ const {
 
 const icons = [FaHeartbeat, FaUsers, FaHandshake, FaHandHoldingHeart];
 
-const titles = [
-  'Quality Healthcare',
-  'Safe & Healthy Communities',
-  'Social Business',
-  'Serving Rural Areas',
-];
 
 interface ICulturalPrioritiesCardProps {
   data: ICulturalPrioritiesCard;
   reverse?: boolean;
+  index?: number;
 }
 
 const CulturalPrioritiesCard = ({
   reverse,
   data,
+  index = 0,
 }: ICulturalPrioritiesCardProps) => {
-  const num = Number(data.number);
-  const Icon = icons[Math.max(num - 1, 0) % icons.length];
-  const title = data.title ?? titles[Math.max(num - 1, 0) % titles.length];
+  const Icon = icons[index % icons.length];
+  const title = data.title?.trim();
+  const description = data.description?.trim();
 
   return (
     <div
@@ -61,9 +57,9 @@ const CulturalPrioritiesCard = ({
             <Icon />
           </span>
         </div>
-        <h3 className={cardTitle}>{title}</h3>
+        {title && <h3 className={cardTitle}>{title}</h3>}
       </div>
-      <p className={text}>{data.description}</p>
+      {description && <p className={text}>{description}</p>}
     </div>
   );
 };

@@ -185,10 +185,7 @@
                 line-height: 1.2;
             }
             span:nth-of-type(1) {
-                margin-left: -12rem;
-                @include response(phone) {
-                    margin-left: -5rem;
-                }
+                margin-left: 0;
             }
         }
     }
@@ -229,6 +226,16 @@
         border-radius: clamp(8rem, 11vw, 20rem) 0 0 0;
         border-top-width: 0.3rem;
     }
+    // story badge: long API title, left aligned, smaller curve so no text is clipped
+    @media (min-width: 1025px) {
+        .storyContent {
+            border-radius: clamp(6rem, 8vw, 14rem) 0 0 0;
+            padding-top: clamp(2.4rem, 3.2vw, 4.4rem);
+            padding-left: clamp(5rem, 8vw, 13rem);
+            max-width: min(62vw, 90rem);
+            text-align: left;
+        }
+    }
     // staggered title offsets
     .content {
         .healthcareSubHeading span:nth-of-type(2) {
@@ -238,7 +245,7 @@
             margin-left: 1.4vw;
         }
         .storyHeading span:nth-of-type(1) {
-            margin-left: -2vw;
+            margin-left: 0;
         }
     }
     // desktop type scale (smaller, tighter)

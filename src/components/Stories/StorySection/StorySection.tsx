@@ -25,16 +25,34 @@ const {
   layoutRightBottom,
 } = style;
 
-interface IStorySectionProps {
-  stroyCategories: ICategory[];
+interface IStoriesContent {
+  story_section_heading?: string;
+  story_section_title_one?: string;
+  story_section_title_two?: string;
+  story_section_title_three?: string;
+  story_section_description?: string;
 }
 
-const StorySection = ({ stroyCategories }: IStorySectionProps) => {
+interface IStorySectionProps {
+  stroyCategories: ICategory[];
+  content?: IStoriesContent;
+}
+
+const StorySection = ({ stroyCategories, content }: IStorySectionProps) => {
   // Links need a dataType; default to "story" when the API data has none.
   const showcaseData = stroyCategories?.map((category) => ({
     ...category,
     dataType: (category as { dataType?: string }).dataType ?? 'story',
   }));
+
+  const eyebrowText = content?.story_section_heading?.trim();
+  const titleOne = content?.story_section_title_one?.trim();
+  const titleTwo = content?.story_section_title_two?.trim();
+  const titleThree = content?.story_section_title_three?.trim();
+  const description = content?.story_section_description?.trim();
+  const hasIntro = Boolean(
+    eyebrowText || titleOne || titleTwo || titleThree || description
+  );
 
   return (
     <div className={page}>
@@ -57,30 +75,34 @@ const StorySection = ({ stroyCategories }: IStorySectionProps) => {
         />
       </div>
 
-      <div className={storySection}>
-        <p className={eyebrow}>
-          <span className={eyebrowLine} />
-          Since 1996
-          <span className={eyebrowLine} />
-        </p>
+      {hasIntro && (
+        <div className={storySection}>
+          {eyebrowText && (
+            <p className={eyebrow}>
+              <span className={eyebrowLine} />
+              {eyebrowText}
+              <span className={eyebrowLine} />
+            </p>
+          )}
 
-        <h2 className={heading}>
-          <span>Effort Behind</span>
-          <span>
-            Thousands of <span className={highlight}>Real Stories</span>
-          </span>
-        </h2>
+          {(titleOne || titleTwo || titleThree) && (
+            <h2 className={heading}>
+              {titleOne && <span>{titleOne}</span>}
+              {(titleTwo || titleThree) && (
+                <span>
+                  {titleTwo}
+                  {titleTwo && titleThree ? ' ' : ''}
+                  {titleThree && (
+                    <span className={highlight}>{titleThree}</span>
+                  )}
+                </span>
+              )}
+            </h2>
+          )}
 
-        <p className={parag}>
-          Since 1996, Grameen Kalyan has delivered affordable and quality primary healthcare to minimize health inequalities and economic setbacks. Our effort touched millions of people across the country and became a part of their journey of well-being.
-        </p>
-
-        {/* <div className={divider} aria-hidden="true">
-          <span className={dividerLine} />
-          <FaLeaf className={dividerIcon} />
-          <span className={dividerLine} />
-        </div> */}
-      </div>
+          {description && <p className={parag}>{description}</p>}
+        </div>
+      )}
 
       <div className={storyDisplay}>
         <CategoryShowcase data={showcaseData} />

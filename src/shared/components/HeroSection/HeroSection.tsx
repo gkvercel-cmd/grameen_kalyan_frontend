@@ -97,39 +97,54 @@ const HeroContent = ({
   const isHealthcare = heroFor === 'healthcare';
   const isStory = heroFor === 'story';
   if (isJoinUs) {
+    // default text sudhu search page er jonno; join-us e static text thakbe na
+    const isSearch = heroFor === 'search';
+    const titleLines = title
+      ? splitIntoLines(title)
+      : isSearch
+        ? DEFAULT_TITLE_LINES
+        : [];
+    const subtitleLines = subtitle
+      ? splitIntoLines(subtitle)
+      : isSearch
+        ? DEFAULT_SUBTITLE_LINES
+        : [];
+
     return (
       <div className={heroSection}>
         <HeroBackground src={backgroundImage} position={imagePosition} />
-        <div className={`${content} ${juContent}`}>
-          <motion.h1
-            style={{ position: 'relative' }}
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.65, ease: 'easeOut' }}
-            className={juSubHeading}
-          >
-            {(title ? splitIntoLines(title) : DEFAULT_TITLE_LINES).map(
-              (line, i) => (
-                <span key={`${i}-${line}`}>{line}</span>
-              )
+        {(titleLines.length > 0 || subtitleLines.length > 0) && (
+          <div className={`${content} ${juContent}`}>
+            {titleLines.length > 0 && (
+              <motion.h1
+                style={{ position: 'relative' }}
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.65, ease: 'easeOut' }}
+                className={juSubHeading}
+              >
+                {titleLines.map((line, i) => (
+                  <span key={`${i}-${line}`}>{line}</span>
+                ))}
+              </motion.h1>
             )}
-          </motion.h1>
-          <motion.p
-            style={{ position: 'relative' }}
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.65, ease: 'easeOut' }}
-            className={juHeading}
-          >
-            {(subtitle ? splitIntoLines(subtitle) : DEFAULT_SUBTITLE_LINES).map(
-              (line, i) => (
-                <span key={`${i}-${line}`}>{line}</span>
-              )
+            {subtitleLines.length > 0 && (
+              <motion.p
+                style={{ position: 'relative' }}
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.65, ease: 'easeOut', delay: 0.15 }}
+                className={juHeading}
+              >
+                {subtitleLines.map((line, i) => (
+                  <span key={`${i}-${line}`}>{line}</span>
+                ))}
+              </motion.p>
             )}
-          </motion.p>
-        </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -173,23 +188,43 @@ const HeroContent = ({
       </div>
     );
   }
-  if (isStory) {
+   if (isStory) {
+    const hasStoryTitle = Boolean(title?.trim());
+    const hasStorySubtitle = Boolean(subtitle?.trim());
+
     return (
       <div className={heroSection}>
         <HeroBackground src={backgroundImage} position={imagePosition} />
-        <div className={`${content} ${storyContent}`}>
-          <motion.h1
-            style={{ position: 'relative' }}
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.65, ease: 'easeOut' }}
-            className={storyHeading}
-          >
-            <span>{titleOne}</span>
-            <span>{titleTwo}</span>
-          </motion.h1>
-        </div>
+        {(hasStoryTitle || hasStorySubtitle) && (
+          <div className={`${content} ${storyContent}`}>
+            {hasStoryTitle && (
+              <motion.h1
+                style={{ position: 'relative' }}
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.65, ease: 'easeOut' }}
+                className={storyHeading}
+              >
+                {splitIntoLines(title as string, 24).map((line, i) => (
+                  <span key={`${i}-${line}`}>{line}</span>
+                ))}
+              </motion.h1>
+            )}
+            {hasStorySubtitle && (
+              <motion.p
+                style={{ position: 'relative' }}
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.65, ease: 'easeOut', delay: 0.15 }}
+                className={healthcareText}
+              >
+                {subtitle}
+              </motion.p>
+            )}
+          </div>
+        )}
       </div>
     );
   }

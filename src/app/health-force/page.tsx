@@ -12,20 +12,13 @@ import {
 import { filterDataByDepartment } from '@/shared/utils/pageHelpers/filterData.helper';
 import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 
-// API te banner na thakle ei fallback image dekhabe
-const bgHero =
-  'https://res.cloudinary.com/dboyf6lad/image/upload/v1692259177/IMG_1382_bhjrmk.jpg';
-const doctorsImg =
-  'https://res.cloudinary.com/dboyf6lad/image/upload/v1692609361/our-doctors-full_p5yajx.jpg';
-const dmfsImg =
-  'https://res.cloudinary.com/dboyf6lad/image/upload/v1692609361/dmfs-full_c7ihh5.jpg';
-const communityImg =
-  'https://res.cloudinary.com/dboyf6lad/image/upload/v1692609361/assistants-full_b5gaak.jpg';
-const regionalManagersImg =
-  'https://res.cloudinary.com/dd1yxy9yy/image/upload/v1709014836/alternative_of_RM_group_photo_fnq48m.jpg';
-
 const HealthForce = async () => {
-  const bannerData = await useFetchLaravelData({ url: '/banners/health-force' });
+  // healthforce-content API (flat object ba { data: {...} } dui-ta-i handle kore)
+  const contentRes = await useFetchLaravelData({ url: '/healthforce-content' });
+  const content =
+    contentRes && typeof contentRes === 'object'
+      ? contentRes.data ?? contentRes
+      : undefined;
   const corporate = await useFetchLaravelData({ url: '/peoples' });
   const homePageContentData = await useFetchLaravelData({ url: '/home-contents' });
 
@@ -50,33 +43,28 @@ const HealthForce = async () => {
   return (
     <>
       <HeroSection
-        titleOne="Serving Bottom of the"
-        titleTwo="Pyramid with Utmost"
-        titleThree="Care and Sincerity"
-        backgroundImage={bannerData?.data?.banner || bgHero}
-        title={bannerData?.data?.title}
-        subtitle={bannerData?.data?.subtitle}
+        heroFor="healthcare"
+        backgroundImage={content?.banner_image}
+        title={content?.banner_title}
+        subtitle={content?.banner_sub_title}
       />
-      <AboutSection />
+      <AboutSection description={content?.about_description} />
       <TeamGroup
-        headingTextOne="Our Regional"
-        headingTextTwo="Managers"
-        image={regionalManagersImg}
+        headingTextOne={content?.team_group_heading_one}
+        headingTextTwo={content?.team_group_heading_two}
       />
       <TeamGrid datas={filterRegionalManagersData} />
       <TeamGroup
-        headingTextOne=""
-        headingTextTwo="Our Doctors"
-        image={doctorsImg}
+        headingTextOne={content?.team_group_heading_three}
+        headingTextTwo={content?.team_group_heading_four}
       />
       <TeamGrid datas={filterDoctorsData} />
-      <TeamGroup headingTextTwo="Our DMF's" marginTop image={dmfsImg} />
+      <TeamGroup headingTextTwo={content?.team_group_heading_seven} marginTop />
       <TeamGrid datas={filterDMFsData} />
       <TeamGroup
-        headingTextOne="Our Community"
-        headingTextTwo="Health Assistants"
+        headingTextOne={content?.team_group_heading_five}
+        headingTextTwo={content?.team_group_heading_six}
         marginTop
-        image={communityImg}
       />
       <TeamGrid datas={filterCommunityHealthAssistantsData} />
       <WorkTogether image={workTogetherImage} content={workTogetherContent} />

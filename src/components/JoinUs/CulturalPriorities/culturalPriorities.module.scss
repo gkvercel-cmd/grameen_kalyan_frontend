@@ -1,179 +1,150 @@
 @import '../../../style/utils/base';
-
 @keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
 }
 
 @keyframes lineGrow {
-  from {
-    transform: scaleX(0);
-  }
+    from {
+        transform: scaleX(0);
+    }
 }
 
 .culturalPriorities {
-  display: grid;
-  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
-
-  align-items: center;
-  gap: 6rem;
-  width: 100%;
-  padding: 8rem 6rem;
-  background-color: #ffffff;
-
-  @include response(tab-port) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4rem;
-    padding: 6rem 2.4rem;
-  }
-
-  @include response(phone) {
-    padding: 4rem 1.6rem;
-  }
-
-  // Light entrance animation (starts when the section scrolls into view)
-  .eyebrow,
-  .heading,
-  .subText,
-  .cards>* {
-    opacity: 0;
-  }
-
-  &.show {
-
+    display: grid;
+    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+    align-items: center;
+    gap: 6rem;
+    width: 100%;
+    padding: 8rem 6rem;
+    background-color: #ffffff;
+    @include response(tab-port) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4rem;
+        padding: 6rem 2.4rem;
+    }
+    @include response(phone) {
+        padding: 4rem 1.6rem;
+    }
+    // intro na thakle cards full width nebe (faka left column thakbe na)
+    &.noIntro {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    // Light entrance animation (starts when the section scrolls into view)
     .eyebrow,
     .heading,
     .subText,
     .cards>* {
-      opacity: 1;
-      animation: fadeUp 0.6s ease backwards;
+        opacity: 0;
     }
-
+    &.show {
+        .eyebrow,
+        .heading,
+        .subText,
+        .cards>* {
+            opacity: 1;
+            animation: fadeUp 0.6s ease backwards;
+        }
+        .eyebrow {
+            animation-delay: 0.05s;
+        }
+        .heading::after {
+            animation: lineGrow 0.8s ease 0.35s backwards;
+        }
+        .heading {
+            animation-delay: 0.1s;
+        }
+        .subText {
+            animation-delay: 0.2s;
+        }
+        .cards> :nth-child(1) {
+            animation-delay: 0.15s;
+        }
+        .cards> :nth-child(2) {
+            animation-delay: 0.25s;
+        }
+        .cards> :nth-child(3) {
+            animation-delay: 0.35s;
+        }
+        .cards> :nth-child(4) {
+            animation-delay: 0.45s;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        &.show *,
+        &.show .heading::after {
+            animation: none !important;
+        }
+    }
+    .intro {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        @include response(tab-port) {
+            align-items: center;
+            text-align: center;
+        }
+    }
     .eyebrow {
-      animation-delay: 0.05s;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: $color-primary;
+        &::before {
+            content: '';
+            width: 36px;
+            height: 2px;
+            background: $color-secondary-goldenrod;
+        }
     }
-
-    .heading::after {
-      animation: lineGrow 0.8s ease 0.35s backwards;
-    }
-
     .heading {
-      animation-delay: 0.1s;
+        font-size: clamp(2.8rem, 3.2vw, 4.2rem);
+        font-weight: 800;
+        line-height: 1.2;
+        color: $color-primary;
+        // Line under the heading
+        &::after {
+            content: '';
+            display: block;
+            width: 100%;
+            height: 3px;
+            margin-top: 2rem;
+            border-radius: 999px;
+            background: linear-gradient(90deg, $color-primary 0%, $color-secondary-goldenrod 45%, transparent 100%);
+            transform-origin: left center;
+            @include response(tab-port) {
+                width: 10rem;
+                margin-inline: auto;
+                background: linear-gradient(90deg, $color-primary, $color-secondary-goldenrod);
+                transform-origin: center;
+            }
+        }
     }
-
+    .highlight {
+        color: $color-secondary-goldenrod;
+    }
     .subText {
-      animation-delay: 0.2s;
+        margin-top: 2rem;
+        max-width: 56rem;
+        font-size: 2rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #666;
     }
-
-    .cards> :nth-child(1) {
-      animation-delay: 0.15s;
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 3rem;
+        @include response(phone) {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 2rem;
+        }
     }
-
-    .cards> :nth-child(2) {
-      animation-delay: 0.25s;
-    }
-
-    .cards> :nth-child(3) {
-      animation-delay: 0.35s;
-    }
-
-    .cards> :nth-child(4) {
-      animation-delay: 0.45s;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-
-    &.show *,
-    &.show .heading::after {
-      animation: none !important;
-    }
-  }
-
-  .intro {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-
-    @include response(tab-port) {
-      align-items: center;
-      text-align: center;
-    }
-  }
-
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 14px;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: $color-primary;
-
-    &::before {
-      content: '';
-      width: 36px;
-      height: 2px;
-      background: $color-secondary-goldenrod;
-    }
-  }
-
-  .heading {
-    font-size: clamp(2.8rem, 3.2vw, 4.2rem);
-    font-weight: 800;
-    line-height: 1.2;
-    color: $color-primary;
-
-    // Line under the heading
-    &::after {
-      content: '';
-      display: block;
-      width: 100%;
-      height: 3px;
-      margin-top: 2rem;
-      border-radius: 999px;
-      background: linear-gradient(90deg,
-          $color-primary 0%,
-          $color-secondary-goldenrod 45%,
-          transparent 100%);
-      transform-origin: left center;
-
-      @include response(tab-port) {
-        width: 10rem;
-        margin-inline: auto;
-        background: linear-gradient(90deg,
-            $color-primary,
-            $color-secondary-goldenrod );
-        transform-origin: center;
-      }
-    }
-  }
-
-  .highlight {
-    color: $color-secondary-goldenrod;
-  }
-
-  .subText {
-    margin-top: 2rem;
-    max-width: 56rem;
-    font-size: 2rem;
-    font-weight: 400;
-    line-height: 1.5;
-    color: #666;
-  }
-
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3rem;
-
-    @include response(phone) {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 2rem;
-    }
-  }
 }

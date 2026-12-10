@@ -5,14 +5,19 @@ import { StorySection } from '@/components/Stories';
 import { ICategory } from '@/shared/types/category';
 import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 
-// API te banner na thakle ei fallback image dekhabe
-const bgHero =
-  'https://res.cloudinary.com/dboyf6lad/image/upload/v1692259174/stories-bg_lo7yuf.png';
+  const bannerData = await useFetchLaravelData({ url: '/banners/stories' });
 
 const Stories = async () => {
   const bannerData = await useFetchLaravelData({ url: '/banners/stories' });
   const storyCategories = await useFetchLaravelData({ url: '/story-categories' });
   const homePageContentData = await useFetchLaravelData({ url: '/home-contents' });
+
+  // stories-content API (flat object ba { data: {...} } dui-ta-i handle kore)
+  const storiesContentRes = await useFetchLaravelData({ url: '/stories-content' });
+  const storiesContent =
+    storiesContentRes && typeof storiesContentRes === 'object'
+      ? storiesContentRes.data ?? storiesContentRes
+      : undefined;
 
   const storyCategoriesData = storyCategories?.data?.map((data: ICategory) => ({
     id: data.id,
@@ -32,13 +37,14 @@ const Stories = async () => {
     <>
       <HeroSection
         heroFor="story"
-        titleOne="Stories"
-        titleTwo="that Inspire"
-        backgroundImage={bannerData?.data?.banner || bgHero}
-        title={bannerData?.data?.title}
-        subtitle={bannerData?.data?.subtitle}
+        backgroundImage={storiesContent?.banner_image}
+        title={storiesContent?.banner_title}
+        subtitle={storiesContent?.banner_sub_title}
       />
-      <StorySection stroyCategories={storyCategoriesData} />
+      <StorySection
+        stroyCategories={storyCategoriesData}
+        content={storiesContent}
+      />
       <WorkTogether image={workTogetherImage} content={workTogetherContent} />
     </>
   );

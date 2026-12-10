@@ -25,17 +25,39 @@ const {
   text,
 } = style;
 
-const LEAD =
-  'Human resource management is the strategic approach to the effective and efficient management of people in a company or organization such that they help their business gain a competitive advantage.';
 
-const POINTS = [
-  'The culture at Grameen Kalyan provides a strategic competitive advantage, beliefs and values widely shared and firmly upheld.',
-  'With more effective implementation of quality improvement efforts and information systems development day by day, Kalyan provides better service and community-based primary healthcare across the country.',
-  'We promote enhanced trust and cooperation, more efficient decisions, fewer disagreements, and focus on the organisation and its goals.',
-  "With a strong sense of identification and a shared understanding of essential in Kalyan's goal, we want to serve people in the rural areas effectively and efficiently.",
-];
+interface IPeopleCultureContent {
+  people_culture_title_one?: string | null;
+  people_culture_title_two?: string | null;
+  people_culture_description?: string | null;
+  people_culture_point_one?: string | null;
+  people_culture_point_two?: string | null;
+  people_culture_point_three?: string | null;
+  people_culture_point_four?: string | null;
+}
 
-const PeopleCulture = () => {
+interface IPeopleCultureProps {
+  content?: IPeopleCultureContent;
+}
+
+const PeopleCulture = ({ content }: IPeopleCultureProps) => {
+  const titleOne = content?.people_culture_title_one?.trim();
+  const titleTwo = content?.people_culture_title_two?.trim();
+  const lead_ = content?.people_culture_description?.trim();
+  const points = [
+    content?.people_culture_point_one,
+    content?.people_culture_point_two,
+    content?.people_culture_point_three,
+    content?.people_culture_point_four,
+  ]
+    .map((point) => point?.trim())
+    .filter((point): point is string => Boolean(point));
+
+  const hasHeader = Boolean(titleOne || titleTwo || lead_);
+
+  // API te kichu na thakle pura section hide
+  if (!hasHeader && points.length === 0) return null;
+
   return (
     <MotionConfig reducedMotion="user">
     <section className={peopleCulture}>
@@ -47,39 +69,47 @@ const PeopleCulture = () => {
       </div>
 
       <div className={container}>
-        <motion.header
-          className={header}
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6 }}
-        >
-          <h2 className={heading}>
-            People & <span className={highlight}>Culture</span>
-          </h2>
-          <p className={lead}>{LEAD}</p>
-        </motion.header>
+        {hasHeader && (
+          <motion.header
+            className={header}
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6 }}
+          >
+            {(titleOne || titleTwo) && (
+              <h2 className={heading}>
+                {titleOne}
+                {titleOne && titleTwo ? ' ' : ''}
+                {titleTwo && <span className={highlight}>{titleTwo}</span>}
+              </h2>
+            )}
+            {lead_ && <p className={lead}>{lead_}</p>}
+          </motion.header>
+        )}
 
-        <div className={grid}>
-          {POINTS.map((point, i) => (
-            <motion.article
-              key={i}
-              className={card}
-              data-tone={i % 2 === 0 ? 'green' : 'gold'}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{
-                opacity: 1,
-                y: 0,
-                transition: { duration: 0.5, delay: 0.1 * (i % 2) },
-              }}
-              whileHover={{ y: -8, transition: { duration: 0.3 } }}
-              viewport={{ once: true, amount: 0.15 }}
-            >
-              <span className={badge}>{String(i + 1).padStart(2, '0')}</span>
-              <p className={text}>{point}</p>
-            </motion.article>
-          ))}
-        </div>
+        {points.length > 0 && (
+          <div className={grid}>
+            {points.map((point, i) => (
+              <motion.article
+                key={i}
+                className={card}
+                data-tone={i % 2 === 0 ? 'green' : 'gold'}
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.5, delay: 0.1 * (i % 2) },
+                }}
+                whileHover={{ y: -8, transition: { duration: 0.3 } }}
+                viewport={{ once: true, amount: 0.15 }}
+              >
+                <span className={badge}>{String(i + 1).padStart(2, '0')}</span>
+                <p className={text}>{point}</p>
+              </motion.article>
+            ))}
+          </div>
+        )}
       </div>
     </section>
     </MotionConfig>

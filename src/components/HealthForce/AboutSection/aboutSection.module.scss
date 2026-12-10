@@ -1,61 +1,59 @@
 @import '../../../style/utils/base';
-
 .aboutSection {
-  position: relative;
-  padding: 10rem 20rem 40rem 20rem;
-
-  @include response(tab-port) {
-    padding: 10rem 10rem 30rem 10rem;
-  }
-  @include response(phone) {
-    padding: 8rem 5rem 25rem 5rem;
-  }
-  @include response(s-phone) {
-    padding: 8rem 3rem 20rem 3rem;
-  }
-
-  .layoutLeft {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 20rem;
-
+    position: relative;
+    overflow: hidden;
+    padding: 8rem 20rem 7rem 20rem;
+    @include response(tab-port) {
+        padding: 7rem 10rem 5rem 10rem;
+    }
     @include response(phone) {
-      height: 15rem;
+        padding: 6rem 3rem 4rem 3rem;
     }
-
-    .img {
-      height: 100%;
-      width: 100%;
-      object-fit: contain;
+    @include response(s-phone) {
+        padding: 5rem 2rem 3rem 2rem;
     }
-  }
-  .layoutRight {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-
-    height: 70rem;
-
-    @include response(phone) {
-      height: 60rem;
+    .layoutLeft {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 20rem;
+        @include response(phone) {
+            height: 15rem;
+        }
+        .img {
+            height: 100%;
+            width: 100%;
+            object-fit: contain;
+        }
     }
-
-    .img {
-      height: 100%;
-      width: 100%;
-      object-fit: contain;
+    .layoutRight {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        height: 45rem;
+        @include response(tab-port) {
+            height: 35rem;
+        }
+        @include response(phone) {
+            height: 22rem;
+        }
+        .img {
+            height: 100%;
+            width: 100%;
+            object-fit: contain;
+        }
     }
-  }
-
-  .text {
-    text-align: center;
-    font-size: 3rem;
-    font-weight: 400;
-    color: $color-text-darkGrey;
-
-    &:not(:last-of-type) {
-      margin-bottom: 3rem;
+    .text {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        font-size: clamp(1.6rem, calc(1rem + 1.4vw), 3rem);
+        font-weight: 400;
+        line-height: 1.6;
+        color: $color-text-darkGrey;
+        text-wrap: pretty;
+        &:not(:last-of-type) {
+            margin-bottom: 3rem;
+        }
     }
-  }
 }

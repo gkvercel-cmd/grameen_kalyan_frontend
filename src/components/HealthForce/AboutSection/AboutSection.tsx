@@ -8,7 +8,16 @@ import style from './aboutSection.module.scss';
 
 const { aboutSection, text, layoutLeft, layoutRight, img } = style;
 
-const AboutSection = () => {
+interface IAboutSectionProps {
+  description?: string | null;
+}
+
+const AboutSection = ({ description }: IAboutSectionProps) => {
+  const aboutText = description?.trim();
+
+  // API te description na thakle pura section hide
+  if (!aboutText) return null;
+
   return (
     <div className={aboutSection}>
       <div className={layoutLeft}>
@@ -17,13 +26,7 @@ const AboutSection = () => {
       <div className={layoutRight}>
         <Image className={img} src={layoutRB} alt="layout" />
       </div>
-      <p className={text}>
-        Making a cost-effective, equitable, self-sustainable and extended rural
-        health program for the low-income population by implementing the concept
-        of community-based health centres, bringing the affordable Primary
-        Healthcare to the doorsteps of the villagers and mobilizing
-        beneficiaries through Micro Health Insurance scheme.
-      </p>
+      <p className={text}>{aboutText}</p>
     </div>
   );
 };

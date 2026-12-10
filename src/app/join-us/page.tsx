@@ -4,16 +4,30 @@ import { HeroSection, WorkTogether } from '@/shared/components';
 import { CareerForm, CulturalPriorities } from '@/components/JoinUs';
 import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 
-// API te banner na thakle ei fallback image dekhabe
-const bgImage =
-  'https://res.cloudinary.com/dboyf6lad/image/upload/v1692259175/GG0A9660-min_pnnuuc.jpg';
-
 const JoinUs = async () => {
-  const bannerData = await useFetchLaravelData({ url: '/banners/join-us' });
   const departmentsData = await useFetchLaravelData({ url: '/departments' });
+
+  // join-us-content API (flat object ba { data: {...} } dui-ta-i handle kore)
+  const joinUsRes = await useFetchLaravelData({ url: '/join-us-content' });
+  const joinUsContent =
+    joinUsRes && typeof joinUsRes === 'object'
+      ? joinUsRes.data ?? joinUsRes
+      : undefined;
+
+  // cultural-priorities API
+  const prioritiesRes = await useFetchLaravelData({
+    url: '/cultural-priorities',
+  });
+  const priorities = Array.isArray(prioritiesRes?.data)
+    ? prioritiesRes.data
+    : Array.isArray(prioritiesRes)
+      ? prioritiesRes
+      : [];
   const homePageContentData = await useFetchLaravelData({ url: '/home-contents' });
 
-  const departments = departmentsData?.data;
+  const departments = Array.isArray(departmentsData?.data)
+    ? departmentsData.data
+    : [];
   const workTogetherImage = homePageContentData?.work_together_image;
   const workTogetherContent = {
     title: homePageContentData?.work_together_title,
@@ -25,12 +39,12 @@ const JoinUs = async () => {
     <>
       <HeroSection
         heroFor="join-us"
-        backgroundImage={bannerData?.data?.banner || bgImage}
-        title={bannerData?.data?.title}
-        subtitle={bannerData?.data?.subtitle}
+        backgroundImage={joinUsContent?.banner_image}
+        title={joinUsContent?.banner_title}
+        subtitle={joinUsContent?.banner_sub_title}
       />
-      <CulturalPriorities />
-      <CareerForm departmentsData={departments} />
+      <CulturalPriorities content={joinUsContent} priorities={priorities} />
+      <CareerForm departmentsData={departments} content={joinUsContent} />
       <WorkTogether image={workTogetherImage} content={workTogetherContent} />
     </>
   );

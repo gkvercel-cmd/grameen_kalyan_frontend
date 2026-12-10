@@ -39,7 +39,11 @@ const {
   submitError,
 } = style;
 
-const CareerForm = ({ departmentsData }: ICareerFormProps) => {
+const CareerForm = ({ departmentsData = [], content }: ICareerFormProps) => {
+  const joinHeading = content?.join_us_heading?.trim();
+  const joinTitle = content?.join_us_title?.trim();
+  const joinSubtitle = content?.join_us_subtitle?.trim();
+  const hasIntro = Boolean(joinHeading || joinTitle || joinSubtitle);
   // Form Submission Successful
   const [submissionSuccessful, setSubmissionSuccessful] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -96,14 +100,13 @@ const CareerForm = ({ departmentsData }: ICareerFormProps) => {
       viewport={{ once: true, amount: 0.2 }}
     >
       <div className={formContainer}>
-        <div className={intro}>
-          <span className={eyebrow}>Get Involved</span>
-          <h1 className={heading}>Join Us</h1>
-          <p className={subHeading}>
-            Be a part of our mission to create healthier communities and a
-            brighter future.
-          </p>
-        </div>
+        {hasIntro && (
+          <div className={intro}>
+            {joinHeading && <span className={eyebrow}>{joinHeading}</span>}
+            {joinTitle && <h2 className={heading}>{joinTitle}</h2>}
+            {joinSubtitle && <p className={subHeading}>{joinSubtitle}</p>}
+          </div>
+        )}
 
         <div className={formCard}>
           <form
