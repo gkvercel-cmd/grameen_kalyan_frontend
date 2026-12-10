@@ -27,7 +27,7 @@
 .header {
     display: flex;
     justify-content: center;
-    margin-bottom: clamp(28px, 3.5vw, 48px);
+    margin-bottom: clamp(8px, 1.2vw, 16px);
 }
 
 .headerText {
@@ -468,9 +468,8 @@
 
 // ===== Option B: compact newsletter list (client preview) =====
 .altSection {
-    margin-top: clamp(48px, 6vw, 88px);
-    padding-top: clamp(32px, 4vw, 56px);
-    border-top: 1px dashed rgba($color-primary, 0.22);
+    margin-top: 0;
+    padding-top: clamp(20px, 2.4vw, 32px);
 }
 
 .altHead {
@@ -530,7 +529,7 @@
     text-decoration: none;
     background: $color-background-white;
     border: 1px solid rgba($color-primary, 0.08);
-    border-radius: 14px;
+    border-radius: 14px 0 14px 14px;
     box-shadow: 0 12px 28px -22px rgba($color-primary, 0.45);
     transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease;
     -webkit-tap-highlight-color: transparent;
@@ -594,6 +593,7 @@
     font-weight: 700;
     letter-spacing: 0.02em;
     color: $color-primary-goldenrod;
+    padding-right: 32px;
 }
 
 .altTitle {
@@ -623,24 +623,29 @@
     }
 }
 
-// type icon, top-right corner of each archive card (PDF = red, e-paper = green)
+// type icon, flush in the top-right corner of each archive card
+// watermark style: soft + faded at rest, comes to life on hover/focus (PDF = red, e-paper = green)
 .altIcon {
     position: absolute;
-    top: clamp(12px, 1.2vw, 16px);
-    right: clamp(12px, 1.2vw, 16px);
+    top: 0;
+    right: 0;
+    transform-origin: top right;
     display: grid;
     place-items: center;
     line-height: 0;
+    opacity: 0.45;
     pointer-events: none;
-    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
     svg {
-        width: 20px;
-        height: 20px;
+        width: 30px;
+        height: 30px;
+        stroke-width: 1.5;
     }
     @media (max-width: 600px) {
+        opacity: 0.5;
         svg {
-            width: 18px;
-            height: 18px;
+            width: 26px;
+            height: 26px;
         }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -648,22 +653,23 @@
     }
 }
 
-.altIconPdf {
-    color: #d93025;
-}
-
+.altIconPdf,
 .altIconWeb {
-    color: $color-primary;
+    color: $color-primary-goldenrod;
 }
 
-// text fills the card, leaving room for the corner icon
+// text fills the full card width
 .altIcon+.altText {
     flex: 1;
-    padding-right: 26px;
 }
 
 @media (hover: hover) {
     .altCard:hover .altIcon {
-        transform: translateY(-2px) rotate(-6deg);
+        opacity: 0.85;
+        transform: scale(1.15);
     }
+}
+
+.altCard:focus-visible .altIcon {
+    opacity: 0.85;
 }

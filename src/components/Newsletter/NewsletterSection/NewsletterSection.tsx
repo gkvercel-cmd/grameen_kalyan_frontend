@@ -97,7 +97,7 @@ const NewsletterSection = ({ data }: INewsletterSectionProps) => {
     <section className={section} aria-labelledby="newsletter-heading">
       <div className={header}>
         <div className={headerText}>
-          <span className={eyebrow}>Publication</span>
+          <span className={eyebrow}>Archive</span>
           <h2 id="newsletter-heading" className={heading}>
             Browse Our <em>Newsletters</em>
           </h2>
@@ -108,7 +108,7 @@ const NewsletterSection = ({ data }: INewsletterSectionProps) => {
         </div>
       </div>
 
-      {groups.map((group) => (
+      {/* {groups.map((group) => (
         <div key={group.label} className={yearGroup}>
           {groups.length > 1 && (
             <div className={yearHead}>
@@ -143,7 +143,7 @@ const NewsletterSection = ({ data }: INewsletterSectionProps) => {
             <small>{visible.length - shown.length} left</small>
           </button>
         </div>
-      )}
+      )} */}
 
       {/* ===== Option B: compact newsletter list (client preview) ===== */}
       {visible.length > 0 && (
@@ -152,12 +152,6 @@ const NewsletterSection = ({ data }: INewsletterSectionProps) => {
           role="region"
           aria-labelledby="newsletter-list-heading"
         >
-          <div className={altHead}>
-            <span className={eyebrow}>Archive</span>
-            <h3 id="newsletter-list-heading" className={altHeading}>
-              All Newsletter <em>Issues</em>
-            </h3>
-          </div>
           <ul className={altGrid}>
             {visible.map((item, index) => {
               const period = getQuarter(item.created_at);
