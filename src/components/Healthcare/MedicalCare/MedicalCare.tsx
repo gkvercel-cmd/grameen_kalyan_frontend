@@ -28,9 +28,26 @@ const {
 
 interface IMedicalCareProps {
   medicalCareCategory: ICategory[];
+  heading?: string | null;
+  titleOne?: string | null;
+  titleTwo?: string | null;
+  description?: string | null;
 }
 
-const MedicalCare = ({ medicalCareCategory }: IMedicalCareProps) => {
+const MedicalCare = ({
+  medicalCareCategory,
+  heading: headingProp,
+  titleOne,
+  titleTwo,
+  description,
+}: IMedicalCareProps) => {
+  const eyebrowText = headingProp?.trim();
+  const partOne = titleOne?.trim();
+  const partTwo = titleTwo?.trim();
+  const descriptionText = description?.trim();
+
+  // API te kono text na thakle pura header section hide
+  if (!eyebrowText && !partOne && !partTwo && !descriptionText) return null;
   // Links need a dataType; default to "medical" when the API data has none.
   const showcaseData = medicalCareCategory?.map((category) => ({
     ...category,
@@ -47,21 +64,22 @@ const MedicalCare = ({ medicalCareCategory }: IMedicalCareProps) => {
       </div>
 
       <div className={medicalSection}>
-        <p className={eyebrow}>
-          <span className={eyebrowLine} />
-          Primary Healthcare
-          <span className={eyebrowLine} />
-        </p>
+        {eyebrowText && (
+          <p className={eyebrow}>
+            <span className={eyebrowLine} />
+            {eyebrowText}
+            <span className={eyebrowLine} />
+          </p>
+        )}
 
-        <h2 className={heading}>
-          <span>Disease Specific</span>
-          <span className={highlight}>Medical Care</span>
-        </h2>
+        {(partOne || partTwo) && (
+          <h2 className={heading}>
+            {partOne && <span>{partOne}</span>}
+            {partTwo && <span className={highlight}>{partTwo}</span>}
+          </h2>
+        )}
 
-        <p className={parag}>
-          To ensure comprehensive primary healthcare, our disease specific
-          medical care lays on these areas, for patients to choose from
-        </p>
+        {descriptionText && <p className={parag}>{descriptionText}</p>}
 
         {/* <div className={divider} aria-hidden="true">
           <span className={dividerLine} />

@@ -11,7 +11,12 @@ import { IMedicalCare } from '@/shared/types/medicalCare';
 import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 
 const Healthcare = async () => {
-  const bannerData = await useFetchLaravelData({ url: '/banners/healthcare' });
+  // healthcare-content API (flat object ba { data: {...} } dui-ta-i handle kore)
+  const contentRes = await useFetchLaravelData({ url: '/healthcare-content' });
+  const content =
+    contentRes && typeof contentRes === 'object'
+      ? contentRes.data ?? contentRes
+      : undefined;
   const healthcareService = await useFetchLaravelData({ url: '/healthcare-services' });
   const medicalCare = await useFetchLaravelData({ url: '/disease-specific-medicare' });
   const homePageContentData = await useFetchLaravelData({ url: '/home-contents' });
@@ -36,13 +41,24 @@ const Healthcare = async () => {
     <>
       <HeroSection
         heroFor="healthcare"
-        backgroundImage={bannerData?.data?.banner}
-        title={bannerData?.data?.title}
-        subtitle={bannerData?.data?.subtitle}
+        backgroundImage={content?.banner_image}
+        title={content?.banner_title}
+        subtitle={content?.banner_subtitle}
       />
-      <HealthcareService servicesData={healthcareService?.data} />
+      <HealthcareService
+        servicesData={healthcareService?.data}
+        heading={content?.service_heading}
+        titleOne={content?.service_title_one}
+        titleTwo={content?.service_title_two}
+      />
       <MapSection />
-      <MedicalCare medicalCareCategory={medicalCareCategoryData} />
+      <MedicalCare
+        medicalCareCategory={medicalCareCategoryData}
+        heading={content?.medical_care_heading}
+        titleOne={content?.medical_care_title_one}
+        titleTwo={content?.medical_care_title_two}
+        description={content?.medical_care_description}
+      />
       <MedicalCareList medicalCareCategory={medicalCareCategoryData} />
       <WorkTogether image={workTogetherImage} content={workTogetherContent} />
     </>

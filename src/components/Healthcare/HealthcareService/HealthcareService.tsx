@@ -15,9 +15,25 @@ import style from './healthcareService.module.scss';
 
 interface IHealthcareServiceProps {
   servicesData: IHealthcareService[];
+  heading?: string | null;
+  titleOne?: string | null;
+  titleTwo?: string | null;
 }
 
-const HealthcareService = ({ servicesData }: IHealthcareServiceProps) => {
+const HealthcareService = ({
+  servicesData,
+  heading,
+  titleOne,
+  titleTwo,
+}: IHealthcareServiceProps) => {
+  const eyebrowText = heading?.trim();
+  const partOne = titleOne?.trim();
+  const partTwo = titleTwo?.trim();
+  const hasTitle = Boolean(eyebrowText || partOne || partTwo);
+
+  // API te heading ar service card kichui na thakle section hide
+  if (!hasTitle && !servicesData?.length) return null;
+
   return (
     // ================= START: replace JSX inside return =================
     <section className={style.healthcareService}>
@@ -29,19 +45,25 @@ const HealthcareService = ({ servicesData }: IHealthcareServiceProps) => {
 
       <div className={style.container}>
         {/* ---------- Title ---------- */}
-        <motion.div
-          className={style.titleWrap}
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <span className={style.eyebrow}>What We Offer</span>
-          <h2 className={style.title}>
-            Our <span>Services</span>
-          </h2>
-          <span className={style.titleBar} />
-        </motion.div>
+        {hasTitle && (
+          <motion.div
+            className={style.titleWrap}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            {eyebrowText && <span className={style.eyebrow}>{eyebrowText}</span>}
+            {(partOne || partTwo) && (
+              <h2 className={style.title}>
+                {partOne}
+                {partOne && partTwo ? ' ' : ''}
+                {partTwo && <span>{partTwo}</span>}
+              </h2>
+            )}
+            <span className={style.titleBar} />
+          </motion.div>
+        )}
 
         {/* ---------- Cards ---------- */}
         <div className={style.cards}>

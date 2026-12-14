@@ -20,8 +20,6 @@ const {
   yearCount,
   moreWrap,
   moreBtn,
-  empty,
-  emptyIcon,
   altSection,
   altHead,
   altHeading,
@@ -62,17 +60,32 @@ const getQuarter = (value?: string) => {
 // true when the link opens a .pdf file, otherwise it is an online e-paper
 const isPdfLink = (link?: string) => /\.pdf(?:$|[?#])/i.test(link || '');
 
+// pdf thakle pdf-er URL, na thakle web link; duitai na thakle empty
+const getHref = (item: INewsletter) =>
+  item.pdf?.trim() || item.link?.trim() || '';
+
 interface INewsletterSectionProps {
   data: INewsletter[];
+  heading?: string | null;
+  titleOne?: string | null;
+  titleTwo?: string | null;
+  description?: string | null;
 }
 
-const NewsletterSection = ({ data }: INewsletterSectionProps) => {
+const NewsletterSection = ({
+  data,
+  heading: headingProp,
+  titleOne,
+  titleTwo,
+  description,
+}: INewsletterSectionProps) => {
   const [limit, setLimit] = useState(PAGE_SIZE);
 
   // oldest -> newest by id, so every issue keeps a stable "Issue 01, 02..." number
   const all = useMemo(() => {
     const safe = Array.isArray(data) ? data : [];
     return [...safe]
+      .filter((item) => getHref(item))
       .sort((a, b) => a.id - b.id)
       .map((item, i) => ({ ...item, issue: i + 1 }));
   }, [data]);
@@ -93,20 +106,36 @@ const NewsletterSection = ({ data }: INewsletterSectionProps) => {
     return Array.from(map, ([label, items]) => ({ label, items }));
   }, [shown]);
 
+  const eyebrowText = headingProp?.trim();
+  const partOne = titleOne?.trim();
+  const partTwo = titleTwo?.trim();
+  const descriptionText = description?.trim();
+  const hasTitle = Boolean(partOne || partTwo);
+  const hasHeader = Boolean(eyebrowText || hasTitle || descriptionText);
+
+  // API te heading ar newsletter kichui na thakle pura section hide
+  if (!hasHeader && visible.length === 0) return null;
+
   return (
-    <section className={section} aria-labelledby="newsletter-heading">
-      <div className={header}>
-        <div className={headerText}>
-          <span className={eyebrow}>Archive</span>
-          <h2 id="newsletter-heading" className={heading}>
-            Browse Our <em>Newsletters</em>
-          </h2>
-          <p className={subtitle}>
-            Stories, milestones and updates from Grameen Kalyan. Open any issue
-            to read it online.
-          </p>
+    <section
+      className={section}
+      aria-labelledby={hasTitle ? 'newsletter-heading' : undefined}
+    >
+      {hasHeader && (
+        <div className={header}>
+          <div className={headerText}>
+            {eyebrowText && <span className={eyebrow}>{eyebrowText}</span>}
+            {hasTitle && (
+              <h2 id="newsletter-heading" className={heading}>
+                {partOne}
+                {partOne && partTwo ? ' ' : ''}
+                {partTwo && <em>{partTwo}</em>}
+              </h2>
+            )}
+            {descriptionText && <p className={subtitle}>{descriptionText}</p>}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* {groups.map((group) => (
         <div key={group.label} className={yearGroup}>
@@ -155,7 +184,8 @@ const NewsletterSection = ({ data }: INewsletterSectionProps) => {
           <ul className={altGrid}>
             {visible.map((item, index) => {
               const period = getQuarter(item.created_at);
-              const pdf = isPdfLink(item.link);
+              const href = getHref(item);
+              const pdf = Boolean(item.pdf?.trim()) || isPdfLink(href);
               return (
                 <li
                   key={`list-${item.id}`}
@@ -163,7 +193,7 @@ const NewsletterSection = ({ data }: INewsletterSectionProps) => {
                 >
                   <a
                     className={altCard}
-                    href={item.link}
+                    href={href}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Read newsletter (${pdf ? 'PDF' : 'online'}): ${item.title}`}
@@ -208,16 +238,6 @@ const NewsletterSection = ({ data }: INewsletterSectionProps) => {
               );
             })}
           </ul>
-        </div>
-      )}
-
-      {visible.length === 0 && (
-        <div className={empty} role="status">
-          <span className={emptyIcon} aria-hidden="true">
-            &#9993;
-          </span>
-          <h3>Newsletters coming soon</h3>
-          <p>Our next issue is on its way. Please check back shortly.</p>
         </div>
       )}
     </section>

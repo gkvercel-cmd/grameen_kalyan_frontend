@@ -3,16 +3,18 @@ import { NewsletterSection } from '@/components/Newsletter';
 import { HeroSection, WorkTogether } from '@/shared/components';
 import useFetchLaravelData from '@/shared/hook/useFetchData/useFetchData';
 
-// shown when the API has no newsletter banner
-const fallbackHeroImage =
-  'https://res.cloudinary.com/dboyf6lad/image/upload/v1693724184/IMG_9582_q2mf8c.jpg';
-
 const Newsletter = async () => {
-  const [bannerData, newsletters, homePageContentData] = await Promise.all([
-    useFetchLaravelData({ url: '/banners/newsletter' }),
+  const [contentRes, newsletters, homePageContentData] = await Promise.all([
+    useFetchLaravelData({ url: '/newsletter-content' }),
     useFetchLaravelData({ url: '/newsletter' }),
     useFetchLaravelData({ url: '/home-contents' }),
   ]);
+  // newsletter-content API (flat object ba { data: {...} } dui-ta-i handle kore)
+  const content =
+    contentRes && typeof contentRes === 'object'
+      ? contentRes.data ?? contentRes
+      : undefined;
+
   const workTogetherImage = homePageContentData?.work_together_image;
   const workTogetherContent = {
     title: homePageContentData?.work_together_title,
@@ -23,12 +25,19 @@ const Newsletter = async () => {
   return (
     <>
       <HeroSection
-        titleOne="Grameen Kalyan"
-        titleTwo="Newsletters"
-        backgroundImage={bannerData?.data?.banner || fallbackHeroImage}
+        heroFor="healthcare"
+        backgroundImage={content?.banner_image}
+        title={content?.banner_title}
+        subtitle={content?.banner_sub_title}
         imagePosition="center 25%"
       />
-      <NewsletterSection data={newsletters.data} />
+      <NewsletterSection
+        data={newsletters?.data}
+        heading={content?.newsletter_section_heading}
+        titleOne={content?.newsletter_section_title_one}
+        titleTwo={content?.newsletter_section_title_two}
+        description={content?.newsletter_section_description}
+      />
       <WorkTogether image={workTogetherImage} content={workTogetherContent} />
     </>
   );
